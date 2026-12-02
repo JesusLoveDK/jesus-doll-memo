@@ -1,4 +1,4 @@
-// 위쪽 버튼 아래에 펼쳐지는 작은 창. 설정 창(테마, 저장 안내, 백업, 설치, 단축키)과 고정 안내, 두 가지가 있다.
+// 위쪽 버튼 아래에 펼쳐지는 작은 창. 설정 창(테마, 저장 안내, 백업, 설치, 단축키, 의견 보내기, 판 번호), 고정 안내, 진단 정보 창의 세 가지가 있다.
 // 창의 내용은 열 때마다 새로 만든다. 그래서 그때의 상태(설치할 수 있는지, 어떤 기기인지)가 그대로 반영된다.
 
 import { APP, FEATURES, THEMES, POP, SYNC_MODE, INSTALL } from './config.js';
@@ -12,15 +12,17 @@ import { saveLocal } from './persist.js';
 import { sync } from './sync.js';
 import { prefs, ui, env } from './state.js';
 import { showToast } from './toast.js';
+import { buildVoc, vocReady } from './voc.js';
+import { buildDiag } from './diag.js';
 
 /* ───────── 열고 닫기 ───────── */
 export function openPop(kind) {
   ui.pop = kind;
-  const settings = kind === POP.SETTINGS;
-  el.pop.replaceChildren(settings ? buildSettings() : buildPinHelp());
-  el.pop.setAttribute('aria-label', settings ? TEXT.settings.title : TEXT.pin.helpLabel);
+  const settings = kind === POP.SETTINGS, diag = kind === POP.DIAG;
+  el.pop.replaceChildren(settings ? buildSettings() : diag ? buildDiag() : buildPinHelp());
+  el.pop.setAttribute('aria-label', settings ? TEXT.settings.title : diag ? TEXT.diag.title : TEXT.pin.helpLabel);
   el.pop.hidden = false;
-  el.setBtn.setAttribute('aria-expanded', String(settings));
+  el.setBtn.setAttribute('aria-expanded', String(settings || diag));
   const first = el.pop.querySelector(settings ? '[aria-checked="true"]' : 'button');
   if (first) first.focus();
 }
@@ -28,7 +30,7 @@ export function closePop(refocus) {
   if (!ui.pop) return;
   const kind = ui.pop; ui.pop = null;
   el.pop.hidden = true; el.setBtn.setAttribute('aria-expanded', 'false');
-  if (refocus) (kind === POP.SETTINGS ? el.setBtn : el.pinBtn).focus();
+  if (refocus) (kind === POP.PIN ? el.pinBtn : el.setBtn).focus();
 }
 export function togglePop(kind) { if (ui.pop === kind) closePop(); else openPop(kind); }
 // 열려 있는 설정 창을 새 상태로 다시 만든다(설치할 수 있게 됐을 때)
@@ -91,6 +93,14 @@ function buildSettings() {
     }
     f.append(h('section', null, h('h3', { text: TEXT.settings.shortcuts }), keys));
   }
+
+  // 의견 보내기(구글 폼이 정해져 있을 때만)
+  if (vocReady()) f.append(buildVoc());
+
+  // 판 번호. 빠르게 다섯 번 누르면 진단 정보 창이 열린다(main.js의 'ver')
+  f.append(h('p', { class: 'ver-line' }, FEATURES.diag
+    ? h('button', { type: 'button', class: 'ver', 'data-act': 'ver', 'aria-label': TEXT.diag.versionLabel(APP.version), text: TEXT.diag.version(APP.version) })
+    : TEXT.diag.version(APP.version)));
   return f;
 }
 

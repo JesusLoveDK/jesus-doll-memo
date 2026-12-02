@@ -5,6 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
+  version: '2026-12-02.2',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -17,6 +18,8 @@ export const FEATURES = Object.freeze({
   backup: true,      // 설정 창에 백업 저장과 불러오기를 둔다(사이트판)
   install: true,     // 설정 창에 설치 버튼과 홈 화면 안내를 둔다(사이트판)
   shortcuts: true,   // 자판 단축키
+  voc: true,         // 설정 창에 '의견 보내기'를 둔다. 아래 VOC의 form이 비어 있으면 켜 두어도 보이지 않는다
+  diag: true,        // 설정 창 맨 아래의 판 번호를 빠르게 다섯 번 누르면 진단 정보 창이 열린다
 });
 
 /* ───────── 테마 ───────── */
@@ -50,7 +53,7 @@ export const ITEM_STATE = Object.freeze({
   HOLD: 'hold',  // 보류: 하지 않았지만 지난 할 일 알림에서는 빼 둔다
 });
 export const TAB = Object.freeze({ TODO: 'todo', CAL: 'cal', MEMO: 'memo' });  // 탭. index.html의 data-tab, panel-… 과 같아야 한다
-export const POP = Object.freeze({ SETTINGS: 'settings', PIN: 'pin' });        // 위쪽 버튼 아래에 펼쳐지는 작은 창의 종류
+export const POP = Object.freeze({ SETTINGS: 'settings', PIN: 'pin', DIAG: 'diag' });  // 위쪽 버튼 아래에 펼쳐지는 작은 창의 종류
 export const SYNC_MODE = Object.freeze({  // 계정 저장(Claude 아티팩트판)의 상태
   LOCAL: 'local',            // 계정 저장소 없음. 이 기기에만 저장
   CONNECTING: 'connecting',  // 연결하는 중
@@ -71,6 +74,10 @@ export const LIMITS = Object.freeze({
   deletesPerDay: 600,   // 하루치에 남겨 두는 지운 기록의 수
   idLength: 40,         // 항목 id의 길이
   overdueDays: 30,      // 지난 할 일을 며칠 전 것까지 살피는지
+  vocText: 1000,        // 의견 한 건의 글자 수
+  vocContact: 100,      // 의견에 적는 연락처의 글자 수
+  vocQueue: 20,         // 인터넷이 없어 보내지 못하고 이 기기에 모아 두는 의견의 수
+  diagTaps: 5,          // 진단 정보 창을 열려면 판 번호를 누르는 횟수
 });
 
 /* ───────── 시간(밀리초) ───────── */
@@ -99,6 +106,7 @@ export const TIMING = Object.freeze({
   syncWait: 10000,      // 연결을 기다리다 '아직 닿지 못함'으로 바꾸기까지
   listenRetry: 15000,   // 연결이 끊겼을 때 다시 여는 간격(횟수만큼 곱한다)
   listenRetries: 3,     // 다시 여는 횟수
+  diagTapWindow: 3000,  // 판 번호를 이 시간 안에 LIMITS.diagTaps번 누르면 진단 정보 창이 열린다
 });
 
 /* ───────── 저장 키 ─────────
@@ -114,6 +122,24 @@ export const KEYS = Object.freeze({
   pinTry: 'jdm:pinTry',     // 설치한 Claude 앱: 고정을 한 번 다시 시도했다는 표시
   placed: 'jdm:placed',     // 설치한 Claude 앱: 창을 처음 자리에 놓았다는 표시
   reloaded: 'jdm:reloaded', // (sessionStorage) 새 판으로 스스로 새로 고친 시각
+  voc: 'jdm:voc:v1',        // 인터넷이 없어 아직 보내지 못한 의견
+});
+
+/* ───────── 의견 보내기(VoC) ─────────
+   의견은 구글 폼으로 보내고, 폼에 연결한 구글 시트에 쌓인다. 앱에는 서버가 없다.
+   구글 폼에서 '미리 채워진 링크 가져오기'로 만든 링크를 보면 아래 값을 알 수 있다.
+     form: 링크에서 viewform까지(…/forms/d/e/폼번호/viewform)
+     fields: 링크 안의 entry.숫자. 칸마다 하나씩
+   form이 비어 있으면 설정 창에 '의견 보내기'가 보이지 않는다.
+   Claude 아티팩트판은 다른 주소로 보낼 수 없어, 이 폼을 새 창으로 여는 링크를 보인다. */
+export const VOC = Object.freeze({
+  form: '',
+  fields: Object.freeze({
+    kind: '',     // 종류(불편해요, 바라는 점, 좋아요)
+    text: '',     // 내용
+    contact: '',  // 연락처(적지 않아도 된다)
+    info: '',     // 기기와 판 정보. 사용자가 끄면 비워서 보낸다
+  }),
 });
 
 /* ───────── 교회 절기 ─────────

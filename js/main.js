@@ -20,7 +20,9 @@ import { renderTodo, addFromInput, toggleRow, unholdRow, deleteRow, startEdit } 
 import { renderCal, focusSelectedCell } from './calendar.js';
 import { onMemoInput } from './memo.js';
 import { openReminder, closeReminder, maybeRemind, remindDone, remindToday, remindHold, carryAllToToday } from './reminder.js';
-import { closePop, togglePop, refreshSettings, exportBackup, pickBackupFile } from './settings.js';
+import { openPop, closePop, togglePop, refreshSettings, exportBackup, pickBackupFile } from './settings.js';
+import { pickVocKind, sendVoc, flushVoc } from './voc.js';
+import { diagLine, copyDiag, checkUpdate, tapVersion } from './diag.js';
 import { applyArt, drawIcon } from './art.js';
 import { render, setTab, gotoDay, shiftMonth, setTheme, tick } from './nav.js';
 import { onKey } from './keys.js';
@@ -78,6 +80,12 @@ app.addEventListener('click', (e) => {
     case 'pin': onPin(); break;
     case 'install': requestClaudeInstall(); break;
     case 'open-app': env.desktop.install.open().catch(() => {}); break;
+    // 의견 보내기와 진단 정보
+    case 'voc-kind': pickVocKind(t); break;
+    case 'voc-send': sendVoc(t); break;
+    case 'ver': if (FEATURES.diag && tapVersion()) openPop(POP.DIAG); break;
+    case 'diag-copy': copyDiag(); break;
+    case 'diag-update': checkUpdate(); break;
     // 인형을 누르면 한 번 뛴다
     case 'doll':
       el.dollWrap.classList.remove('bounce'); void el.dollWrap.offsetWidth; el.dollWrap.classList.add('bounce');
@@ -101,7 +109,7 @@ $('pip-back').addEventListener('click', closeFloat);
 /* ───────── 때가 되면 하는 일 ───────── */
 setInterval(tick, TIMING.dayCheck);
 window.addEventListener('focus', tick);
-window.addEventListener('online', retryPushes);
+window.addEventListener('online', () => { retryPushes(); flushVoc(); });  // 밀린 계정 저장과 보내지 못한 의견
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); else saveIfPending(); });
 window.addEventListener('pagehide', saveIfPending);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); env.installEvt = e; refreshSettings(); });  // 크롬·엣지: 설치할 수 있다고 알려 옴
@@ -131,7 +139,7 @@ setTab(ui.tab);
 render(); renderPin();
 desk.removeAttribute('data-boot'); $('boot-fail').hidden = true;  // 준비가 끝났다. 화면을 보인다
 
-runtimeReady.then((ok) => { env.standalone = !ok; });
+runtimeReady.then((ok) => { env.standalone = !ok; flushVoc(); });
 initDesktop();
 initSync();
 fitAppWindowOnce();
@@ -141,5 +149,5 @@ maybeRemind();
 // 점검용: 파일로 열었거나 localhost일 때만 안쪽을 내보인다
 if (openedFromFile() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   window.__jdm = { store, ui, prefs, env, sync, pushState, fn: { drawIcon, easter, churchDays, feastOf, mergeDay, cleanDay, sig, keyOf, addDays, fmtDay, overdueItems, render, gotoDay, setTheme, setTab, tick, maybeRemind, addItem, removeItem, restoreItem, setState,
-    pastUndone: () => overdueItems(ui.today), setDone: (key, id, done) => setState(key, id, done ? ITEM_STATE.DONE : ITEM_STATE.TODO) } };
+    diagLine, flushVoc, pastUndone: () => overdueItems(ui.today), setDone: (key, id, done) => setState(key, id, done ? ITEM_STATE.DONE : ITEM_STATE.TODO) } };
 }

@@ -57,6 +57,13 @@ const OLD = process.argv[2] || 'origin/main';
   check('받아 둔 index.html이 새 판', after.html === Buffer.byteLength(newIndex, 'utf8') || after.html === newIndex.length, `받아 둔 길이 ${after.html}, 새 파일 길이 ${newIndex.length}`);
   check('받아 둔 상자', JSON.stringify(after.caches) === JSON.stringify(['jdm-v3']), JSON.stringify(after.caches));
   check('서비스 워커', after.swScript === 'sw.js', String(after.swScript));
+  // 새 sw.js의 APP_FILES가 모두 받아 둔 상자에 있는지(새로 더한 파일도 인터넷 없이 열려야 한다)
+  const listed = [...fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/APP_FILES = \[([\s\S]*?)\]/)[1].matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
+  const missing = await page.evaluate(async (files) => {
+    const c = await caches.open('jdm-v3'), have = new Set((await c.keys()).map((r) => new URL(r.url).pathname.replace(/^\/jesus-doll-memo\//, '')));
+    return files.filter((f) => !have.has(f));
+  }, listed);
+  check('APP_FILES를 모두 받아 둠', missing.length === 0, missing.length ? '없음: ' + missing.join(', ') : `${listed.length}개`);
   console.log(`예전 판(${OLD})에서 상자 ${JSON.stringify(before.caches)}, 할 일 ${before.rows.length}개 → 새 판 화면 길이 ${served}`);
   await ctx.close(); await server.close();
   process.exit(problems.length ? 1 : 0);

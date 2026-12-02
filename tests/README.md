@@ -8,6 +8,7 @@
 | `serve.cjs` | 저장소를 배포 주소와 같은 경로(`/jesus-doll-memo/`)로 내어 준다. 다른 스크립트가 쓴다 | Node 18 이상 |
 | `platforms-chrome.cjs` | 크롬 엔진으로 윈도우, 맥, 맥 사파리, 안드로이드, 아이폰, 아이패드(세로·가로), 낮은 창 8가지를 흉내 낸다. 받는 매니페스트, 아이콘 파일, 설치 가능 여부, 태블릿 배율, 추가·완료·새로 고침·메모·달력·설정, 키보드, 인터넷 없이 열기 | Node, `playwright` 패키지, 크롬 |
 | `platforms-webkit.py` | 사파리 엔진(WebKitGTK)으로 아이폰 사파리, 맥 사파리, 아이패드 크기의 배율 | 우분투의 WebKitGTK, 가상 화면(xvfb) |
+| `voc-diag-chrome.cjs` | 의견 보내기와 진단 정보 창. 가짜 폼 주소로 바꿔 내어 주고, 그 주소로 가는 요청을 가로채 보낸 칸과 값을 본다. 인터넷이 없을 때 모아 두기와 돌아오면 보내기 | Node, `playwright`, 크롬 |
 | `upgrade-chrome.cjs` | 예전 커밋을 쓰던 브라우저가 지금 폴더의 새 판으로 올라오는지, 적어 둔 내용이 남는지 | Node, `playwright`, 크롬, git |
 | `icon-sheet.py` | `icons/`의 PNG를 기기마다 잘리고 줄어드는 모양으로 그린 한 장 | Python, Pillow |
 
@@ -19,6 +20,7 @@
 npm install --no-save playwright            # 처음 한 번. 크롬은 CHROME 환경 변수로 경로를 준다(기본 /usr/bin/google-chrome)
 node tests/platforms-chrome.cjs /tmp/jdm-platforms          # 8가지 모두
 node tests/platforms-chrome.cjs /tmp/jdm-platforms ipad,mac  # 몇 가지만
+node tests/voc-diag-chrome.cjs /tmp/jdm-voc                 # 의견 보내기와 진단 정보
 node tests/upgrade-chrome.cjs origin/main                    # sw.js나 저장되는 데이터의 모양을 바꿨을 때
 python3 tests/icon-sheet.py /tmp/jdm-icon-sheet.png          # 아이콘을 바꿨을 때
 node tools/make-single.mjs artifact /tmp/a.html              # 한 파일로 묶이는지

@@ -306,6 +306,31 @@ body:has(.desk[data-boot]) { background: var(--paper); } /* 그동안은 종이 
 .keys dt, .keys dd { margin: 0; }
 kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; border: 1.2px solid var(--line); background: var(--paper); font: 12px var(--font-display); color: var(--ink); text-align: center; }
 
+/* 의견 보내기 */
+.voc-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.voc-kind {
+  height: var(--chip-h); border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper);
+  font-family: var(--font-display); font-size: var(--text-ui); color: var(--ink-soft);
+}
+.voc-kind:hover { border-color: var(--ink-soft); }
+.voc-kind[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.voc-field {
+  display: block; width: 100%; margin-top: 8px; padding: 7px 10px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--paper); font-size: var(--text-edit); line-height: 1.45; outline: none; resize: vertical;
+}
+.voc-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.voc-field::placeholder { color: var(--ink-soft); opacity: .85; }
+.voc-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: var(--text-small); color: var(--ink-soft); }
+.voc-check input { margin: 0; accent-color: var(--accent); }
+.pop .voc-line { overflow-wrap: anywhere; }
+.voc-check:has(input:not(:checked)) + .voc-line { opacity: .45; text-decoration: line-through; } /* 정보를 끄면 보내지 않는 줄로 보인다 */
+.pop a.btn { display: inline-grid; place-items: center; text-decoration: none; }
+/* 판 번호(빠르게 다섯 번 누르면 진단 정보 창)와 진단 정보 */
+.ver-line { margin: 12px 0 0; text-align: center; font-size: var(--text-small); color: var(--ink-soft); }
+.ver { padding: 2px 8px; border-radius: 8px; font-size: var(--text-small); color: var(--ink-soft); }
+.diag-list dt { color: var(--ink-soft); }
+.diag-list dd { color: var(--ink); overflow-wrap: anywhere; }
+
 /* ── 메모지가 작은 창으로 떠 있는 동안 원래 창에 보이는 안내 ── */
 .pip-holder { height: 100%; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; color: var(--ink); }
 .pip-holder p { margin: 0; font-family: var(--font-display); font-size: 17px; }
