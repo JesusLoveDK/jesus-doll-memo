@@ -37,11 +37,12 @@
 | `js/` | 동작. 아래 표 |
 | `sw.js` | 서비스 워커. 인터넷 없이도 열리게 하고, 새 판을 받아 둡니다 |
 | `manifest.webmanifest` | 설치할 때 쓰는 이름과 아이콘 목록 |
-| `manifest.mac.webmanifest` | 맥의 크롬·엣지에만 알려 주는 아이콘 목록(맥 모양 아이콘) |
-| `icons/` | 아이콘 PNG 7개와 원본 그림 `source.svg` |
+| `manifest.mac.webmanifest` | 맥(크롬, 엣지, 사파리)에만 알려 주는 아이콘 목록(맥 모양 아이콘) |
+| `icons/` | 아이콘 PNG 10개와 원본 그림 `source.svg` |
 | `images/` | 인형과 어린 양을 내 그림으로 바꿀 때 그림을 올리는 폴더 |
-| `tools/icon-maker.html` | 그림 한 장으로 아이콘 PNG 7개를 만드는 도구 |
+| `tools/icon-maker.html` | 그림 한 장으로 아이콘 PNG 10개를 만드는 도구 |
 | `tools/make-single.mjs` | 앱을 HTML 한 파일로 묶는 도구(Claude 아티팩트판, 한 파일판) |
+| `tests/` | 점검 스크립트. 기기별 흉내, 새 판 받기, 아이콘 점검. 사이트는 쓰지 않는다. [tests/README.md](tests/README.md) |
 | `.nojekyll` | GitHub Pages가 파일을 그대로 내보내게 함 |
 
 ### js 폴더
@@ -92,13 +93,14 @@
 | 천장(인형 위의 여백) | `css/tokens.css` | `--ceiling` | 숫자를 바꿉니다. 고정·설정 버튼은 움직이지 않습니다 |
 | 인형·어린 양의 크기와 자리 | `css/tokens.css` | `--doll-`, `--lamb-` | 숫자를 바꿉니다 |
 | 메모지의 크기, 여백 | `css/tokens.css` | `--pad-`, `--paper-`, `--panel-gap` | 숫자를 바꿉니다 |
+| 태블릿에서 메모지를 키우는 배율 | `css/tokens.css` | `--pad-zoom` | `pointer: coarse` 줄의 `1.4`를 바꿉니다. 컴퓨터와 휴대폰은 1입니다 |
 | 색 | `css/tokens.css` | `--accent`, `--frame`, `--desk` | 테마마다 값이 있습니다 |
 | 어린 양 숨기기, 교회 절기·알림 끄기 | `js/config.js` | `FEATURES` | `true`를 `false`로 |
 | 처음 뜨는 테마 | `js/config.js` | `FIRST_THEME` | `'auto'`, `'meadow'`, `'snow'`, `'xmas'` |
 | 인형·어린 양을 내 그림으로 | `images/`, `js/config.js` | `IMAGES` | 그림을 올리고 경로를 적습니다 |
 | 지난 할 일을 며칠 전 것까지 살필지 | `js/config.js` | `overdueDays` | 날수를 바꿉니다 |
 | 교회 절기 | `js/config.js` | `CHURCH_DAYS` | 한 줄이 절기 하나입니다. 줄을 더하거나 뺍니다 |
-| 앱 아이콘 | `icons/` | | [아이콘 만들기](https://jesuslovedk.github.io/jesus-doll-memo/tools/icon-maker.html)에서 PNG 7개를 받아 같은 이름으로 올립니다 |
+| 앱 아이콘 | `icons/` | | [아이콘 만들기](https://jesuslovedk.github.io/jesus-doll-memo/tools/icon-maker.html)에서 PNG 10개를 받아 같은 이름으로 올립니다 |
 | 화면의 글귀 | `index.html`, `js/text.js` | 바꿀 글귀 | 따옴표 안이나 태그 사이의 글만 바꿉니다 |
 | 그려진 인형·양·배경 | `index.html` | `그림:` | SVG의 `fill` 색이나 도형을 고칩니다 |
 
@@ -132,7 +134,9 @@
 
 ### 고치기 전에 내 컴퓨터에서 보기
 
-저장소를 내려받은 폴더에서 `python3 -m http.server 8000`을 실행하고 `http://localhost:8000/`을 엽니다. 파일을 더블클릭해서는 열리지 않습니다(스크립트가 여러 파일로 나뉘어 있어서 서버가 필요합니다).
+저장소를 내려받은 폴더에서 `node tests/serve.cjs`를 실행하고 `http://localhost:8123/jesus-doll-memo/`를 엽니다. 배포 주소와 같은 경로로 내어 주므로 서비스 워커와 설치도 실제처럼 돕니다. 파일을 더블클릭해서는 열리지 않습니다(스크립트가 여러 파일로 나뉘어 있어서 서버가 필요합니다).
+
+기기별 점검과 새 판 받기 점검은 [tests/README.md](tests/README.md)에 있습니다.
 
 ## 고친 내용이 전해지는 방식
 
@@ -145,7 +149,7 @@
 | 고친 내용이 안 보입니다 | 커밋한 뒤 1~2분 기다리고 창을 새로 고칩니다. 저장소의 Actions 탭에서 'pages build and deployment'가 끝났는지 봅니다 |
 | 화면이 뜨지 않고 '메모지를 불러오지 못했어요'가 나옵니다 | 방금 고친 `js/` 파일에서 쉼표, 따옴표, 괄호가 빠졌는지 봅니다. History에서 이전 판으로 되돌립니다 |
 | 설치한 앱의 아이콘이 예전 그대로입니다 | 앱을 지우고 다시 설치합니다 |
-| 맥에서 설치한 앱이 열리지 않습니다 | 크롬을 완전히 종료했다가 다시 연 뒤 앱을 엽니다. 그래도 안 되면 앱을 지우고 다시 설치합니다. 주소를 브라우저로 여는 것은 그대로 됩니다 |
+| 맥에서 설치한 앱이 열리지 않습니다 | 크롬을 완전히 종료했다가 다시 연 뒤 앱을 엽니다. 그래도 안 되면 앱을 지우고 다시 설치합니다. 응용 프로그램 폴더나 Launchpad에서 지우면 크롬 안의 기록이 남아, 다시 설치해도 예전 앱(첫 판 아이콘)이 되살아날 수 있습니다. 주소를 브라우저로 여는 것은 그대로 됩니다 |
 | 아이폰 홈 화면 앱에 적어 둔 내용이 없습니다 | 홈 화면 앱은 사파리와 따로 저장합니다. 사파리에서 백업을 저장하고 홈 화면 앱에서 불러옵니다 |
 
 ## Claude 안에서 쓰는 판
