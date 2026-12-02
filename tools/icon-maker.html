@@ -27,6 +27,7 @@ figure { margin: 0; text-align: center; color: #e4ebee; font-size: 13px; }
 figure canvas { display: block; margin: 0 auto 8px; width: 132px; height: 132px; }
 figure.circle canvas { border-radius: 50%; }
 figure.ios canvas { border-radius: 22.4%; }
+figure canvas.px { image-rendering: pixelated; } /* 작은 아이콘을 픽셀이 보이게 키워 본다 */
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px dashed var(--line); vertical-align: top; }
 th { font: 14px "Jua", sans-serif; color: var(--soft); }
@@ -39,25 +40,26 @@ ol { margin: 0; padding-left: 20px; }
 <body>
 <main>
   <h1>아이콘 만들기</h1>
-  <p class="soft">그림 한 장으로 앱 아이콘 PNG 7개를 만듭니다. 이 페이지는 그림을 어디에도 보내지 않고, 브라우저 안에서만 그립니다.</p>
+  <p class="soft">그림 한 장으로 앱 아이콘 PNG 10개를 만듭니다. 이 페이지는 그림을 어디에도 보내지 않고, 브라우저 안에서만 그립니다.</p>
 
   <div class="pick">
     <button type="button" id="use-default">기본 그림(icons/source.svg)으로 만들기</button>
     <label class="file">다른 그림 고르기<input type="file" id="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
   </div>
-  <p class="soft" style="margin-top:10px">다른 그림을 쓸 때: 정사각형, 1024픽셀 이상, 배경이 가장자리까지 꽉 찬 그림이어야 합니다. 얼굴처럼 중요한 부분은 가운데 원(지름의 80%) 안에 둡니다. 안드로이드는 원 밖을 잘라 냅니다.</p>
+  <p class="soft" style="margin-top:10px">다른 그림을 쓸 때: 정사각형, 1024픽셀 이상, 배경이 가장자리까지 꽉 찬 그림이어야 합니다. 얼굴처럼 중요한 부분은 가운데 원(지름의 80%) 안에 둡니다. 안드로이드는 원 밖을 잘라 냅니다. 작은 아이콘(16·32·48픽셀)은 그림의 위쪽 가운데, 기본 그림에서 얼굴이 있는 자리만 잘라 씁니다. 내 그림이면 미리 보기의 '탭·작업 표시줄'을 확인합니다.</p>
   <p id="msg" role="status"></p>
 
   <h2>미리 보기</h2>
   <div class="previews">
     <figure><canvas id="pv-mac" width="264" height="264"></canvas>맥 Dock</figure>
-    <figure><canvas id="pv-tile" width="264" height="264"></canvas>윈도우 작업 표시줄</figure>
+    <figure><canvas id="pv-tile" width="264" height="264"></canvas>윈도우 큰 아이콘</figure>
     <figure class="circle"><canvas id="pv-circle" width="264" height="264"></canvas>안드로이드(원으로 잘림)</figure>
     <figure class="ios"><canvas id="pv-ios" width="264" height="264"></canvas>아이폰 홈 화면</figure>
+    <figure><canvas id="pv-small" class="px" width="32" height="32"></canvas>탭·작업 표시줄(32px)</figure>
   </div>
 
   <h2>내려받기</h2>
-  <p><button type="button" id="all" disabled>PNG 7개 모두 내려받기</button></p>
+  <p><button type="button" id="all" disabled>PNG 10개 모두 내려받기</button></p>
   <table>
     <thead><tr><th>파일</th><th>크기</th><th>쓰는 곳</th></tr></thead>
     <tbody id="files"></tbody>
@@ -65,7 +67,7 @@ ol { margin: 0; padding-left: 20px; }
 
   <h2>반영하는 법</h2>
   <ol>
-    <li>내려받은 PNG 7개를 저장소의 <code>icons</code> 폴더에 같은 이름으로 올립니다(덮어쓰기).</li>
+    <li>내려받은 PNG 10개를 저장소의 <code>icons</code> 폴더에 같은 이름으로 올립니다(덮어쓰기).</li>
     <li>기본 그림 자체를 고쳤다면 <code>icons/source.svg</code>도 함께 올립니다.</li>
     <li>1~2분 뒤 주소에 반영됩니다. 이미 설치한 앱의 아이콘은 앱을 지우고 다시 설치해야 바뀝니다.</li>
   </ol>
@@ -73,15 +75,21 @@ ol { margin: 0; padding-left: 20px; }
 
 <script>
 // 만들 파일 목록. shape: tile = 모서리가 둥근 정사각형, full = 가득 찬 정사각형, mac = 맥 아이콘 틀(여백과 그림자)
+// small: 그림 전체 대신 SMALL_CROP 자리만 잘라 그린다. 16~48픽셀에서는 인형 전체가 너무 작아 얼굴을 알아보기 어렵다
 const FILES = [
-  { name: 'icon-192.png',         size: 192,  shape: 'tile', use: '윈도우·리눅스 설치 아이콘, 브라우저 탭' },
+  { name: 'icon-192.png',         size: 192,  shape: 'tile', use: '윈도우·리눅스 설치 아이콘' },
   { name: 'icon-512.png',         size: 512,  shape: 'tile', use: '윈도우·리눅스 설치 아이콘(큰 크기)' },
   { name: 'maskable-192.png',     size: 192,  shape: 'full', use: '안드로이드 홈 화면' },
   { name: 'maskable-512.png',     size: 512,  shape: 'full', use: '안드로이드 홈 화면(큰 크기)' },
   { name: 'mac-512.png',          size: 512,  shape: 'mac',  use: '맥에서 크롬·엣지로 설치한 앱' },
   { name: 'mac-1024.png',         size: 1024, shape: 'mac',  use: '맥에서 크롬·엣지로 설치한 앱(큰 크기)' },
   { name: 'apple-touch-icon.png', size: 180,  shape: 'full', use: '아이폰·아이패드 홈 화면' },
+  { name: 'small-16.png',         size: 16,   shape: 'tile', small: true, use: '브라우저 탭' },
+  { name: 'small-32.png',         size: 32,   shape: 'tile', small: true, use: '브라우저 탭(고해상도), 윈도우 작업 표시줄' },
+  { name: 'small-48.png',         size: 48,   shape: 'tile', small: true, use: '윈도우 작업 표시줄과 시작 메뉴' },
 ];
+// 작은 아이콘에 쓰는 자리: 그림의 한 변을 1로 볼 때 [왼쪽, 위, 한 변]. 기본 그림에서 고리부터 수염까지 얼굴이 들어오는 자리다
+const SMALL_CROP = [0.21, 0.17, 0.58];
 const $ = (id) => document.getElementById(id);
 let source = null; // 지금 고른 그림(HTMLImageElement)
 
@@ -90,21 +98,22 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-// 그림의 가운데 정사각형을 (dx, dy)에 한 변 d로 그린다
-function paint(ctx, img, dx, dy, d) {
+// 그림의 가운데 정사각형을 (dx, dy)에 한 변 d로 그린다. crop이 있으면 그 정사각형에서 [왼쪽, 위, 한 변] 비율의 자리만 그린다
+function paint(ctx, img, dx, dy, d, crop) {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const s = Math.min(w, h), sx = (w - s) / 2, sy = (h - s) / 2;
+  if (crop) { ctx.drawImage(img, sx + crop[0] * s, sy + crop[1] * s, crop[2] * s, crop[2] * s, dx, dy, d, d); return; }
   if (w === h) { ctx.drawImage(img, dx, dy, d, d); return; }
-  const s = Math.min(w, h);
-  ctx.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, dx, dy, d, d);
+  ctx.drawImage(img, sx, sy, s, s, dx, dy, d, d);
 }
-function draw(img, size, shape, canvas) {
+function draw(img, size, shape, canvas, crop) {
   const c = canvas || document.createElement('canvas'); c.width = c.height = size;
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, size, size);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if (shape === 'full') {
-    paint(ctx, img, 0, 0, size);
+    paint(ctx, img, 0, 0, size, crop);
   } else if (shape === 'tile') {
-    ctx.save(); roundRect(ctx, 0, 0, size, size, size * 0.225); ctx.clip(); paint(ctx, img, 0, 0, size); ctx.restore();
+    ctx.save(); roundRect(ctx, 0, 0, size, size, size * 0.225); ctx.clip(); paint(ctx, img, 0, 0, size, crop); ctx.restore();
   } else { // mac: 1024 기준으로 824짜리 틀, 모서리 반지름 185.4, 아래로 떨어지는 옅은 그림자
     const t = size * 824 / 1024, o = (size - t) / 2, r = size * 185.4 / 1024;
     ctx.save(); ctx.shadowColor = 'rgba(0, 0, 0, .30)'; ctx.shadowBlur = size * 22 / 1024; ctx.shadowOffsetY = size * 11 / 1024;
@@ -119,13 +128,15 @@ function preview() {
   const circle = $('pv-circle'), cx = circle.getContext('2d'); circle.width = circle.height = 264;
   cx.clearRect(0, 0, 264, 264); cx.imageSmoothingQuality = 'high'; paint(cx, source, -33, -33, 330); // 가운데 80%만 보이게 확대
   draw(source, 264, 'full', $('pv-ios'));
+  draw(source, 32, 'tile', $('pv-small'), SMALL_CROP);
 }
 const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 function save(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-async function saveOne(f) { save(await toBlob(draw(source, f.size, f.shape)), f.name); }
+const make = (f) => draw(source, f.size, f.shape, null, f.small ? SMALL_CROP : null);
+async function saveOne(f) { save(await toBlob(make(f)), f.name); }
 function listFiles() {
   const body = $('files'); body.textContent = '';
   for (const f of FILES) {
@@ -175,7 +186,7 @@ listFiles();
 loadDefault();
 
 // 자동화에서 쓰는 입구: 지금 그림으로 만든 PNG를 { 파일 이름: data URL }로 돌려준다
-window.makeIcons = () => Object.fromEntries(FILES.map((f) => [f.name, draw(source, f.size, f.shape).toDataURL('image/png')]));
+window.makeIcons = () => Object.fromEntries(FILES.map((f) => [f.name, make(f).toDataURL('image/png')]));
 </script>
 </body>
 </html>

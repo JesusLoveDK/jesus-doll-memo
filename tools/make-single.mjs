@@ -60,10 +60,10 @@ export function makeSingle(kind, root = ROOT) {
   if (kind === 'artifact') {
     html = html.replace(SITE_ONLY, '');
   } else if (kind === 'single') {
-    const icon = fs.readFileSync(path.join(root, 'icons/icon-192.png')).toString('base64');
+    const icon = fs.readFileSync(path.join(root, 'icons/small-32.png')).toString('base64');  // 탭에는 얼굴만 그린 작은 아이콘
     let n = 0;
     html = html
-      .replace(SITE_ONLY, () => (n++ === 0 ? `<link rel="icon" type="image/png" href="data:image/png;base64,${icon}">\n<script>window.__JDM_STANDALONE__ = true;</script>\n` : ''))
+      .replace(SITE_ONLY, () => (n++ === 0 ? `<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,${icon}">\n<script>window.__JDM_STANDALONE__ = true;</script>\n` : ''))
       .replace(/<!-- Claude 안에서 열 때만[^\n]*\n<script type="application\/json" id="claude-artifacts-manifest">[^\n]*\n/, '');
   } else {
     throw new Error("종류는 'artifact' 또는 'single'이다");
