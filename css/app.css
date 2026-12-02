@@ -29,6 +29,7 @@ body:has(.desk[data-boot]) { background: var(--paper); } /* 그동안은 종이 
   width: 100%; max-width: var(--pad-max-w); height: 100%; max-height: var(--pad-max-h); min-height: 0;
   border-radius: var(--pad-radius); overflow: hidden; background: var(--frame); outline: none;
   box-shadow: 0 22px 44px -22px rgba(30, 24, 16, .5), 0 0 0 1.5px rgba(30, 24, 16, .08);
+  zoom: var(--pad-zoom); /* 태블릿에서 메모지 전체를 키운다. 퍼센트 크기(100%)는 그대로 창에 맞고, px 값만 커진다 */
 }
 .desk[data-theme="xmas"] .pad { /* 성탄 테마의 격자무늬 */
   background-image:

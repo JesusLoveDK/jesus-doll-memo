@@ -1,5 +1,5 @@
 /* 디자인 값. 색, 글꼴, 크기, 여백은 이 파일에서만 바꾼다. 모양을 정하는 규칙은 css/app.css에 있다.
-   창이 좁거나 낮을 때 배치를 바꾸는 기준(480px, 600px, 560px)은 @media에 변수를 쓸 수 없어 숫자로 적는다. */
+   창이 좁거나 낮을 때 배치를 바꾸는 기준(480px, 600px, 560px, 700px)은 @media에 변수를 쓸 수 없어 숫자로 적는다. */
 
 :root {
   color-scheme: light;
@@ -37,6 +37,7 @@
   --pad-radius: 24px;
   --desk-gap-y: 20px;      /* 창의 위아래 가장자리와 메모지 사이 */
   --desk-gap-x: 16px;      /* 창의 좌우 가장자리와 메모지 사이 */
+  --pad-zoom: 1;           /* 메모지 전체(글자, 버튼, 그림)를 키우는 배율. 넓은 터치 화면에서만 아래에서 바꾼다 */
 
   /* ── 위쪽 그림 ── */
   --ceiling: 28px;         /* 천장: 인형 머리 위로 비워 두는 높이 */
@@ -76,6 +77,11 @@
 /* 손가락으로 누르는 기기: 입력 칸은 16px 이상(아이폰이 화면을 확대하지 않게), 버튼은 크게 */
 @media (pointer: coarse) {
   :root { --text-edit: 16px; --text-input: 16px; --tab-h: 40px; --chip-h: 34px; --nav-h: 34px; --mini-h: 34px; --ico-w: 38px; --ico-h: 44px; }
+}
+/* 넓은 터치 화면(아이패드 같은 태블릿): 메모지가 화면 가운데에 작게 남지 않게 통째로 키운다.
+   기준(700px)은 휴대폰을 가로로 눕혔을 때(높이 430px 안팎)는 들지 않게 고른 값이다 */
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
+  :root { --pad-zoom: 1.4; }
 }
 /* 낮은 창: 천장을 줄여 목록이 들어갈 자리를 지킨다 */
 @media (max-height: 560px) {
