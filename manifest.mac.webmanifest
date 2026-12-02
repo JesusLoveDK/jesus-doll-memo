@@ -1,0 +1,16 @@
+{
+  "name": "예수님 인형 메모지",
+  "short_name": "인형 메모지",
+  "description": "할 일, 달력, 메모지를 한 창에 담은 작은 메모장",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFDF7",
+  "theme_color": "#FFFDF7",
+  "icons": [
+    { "src": "icons/mac-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/mac-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}
