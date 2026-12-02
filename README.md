@@ -122,6 +122,10 @@
 - `manifest.webmanifest`와 `manifest.mac.webmanifest`의 `name`, `short_name`
 - `js/config.js`의 `APP.name`(백업 파일 이름에 쓰입니다)
 
+### 매니페스트에 `id`를 적지 않는 까닭
+
+`manifest.webmanifest`와 `manifest.mac.webmanifest`에는 `id`가 없습니다. 적지 않으면 설치한 앱은 시작 주소, 곧 이 저장소의 폴더로 구분됩니다. `"id": "./"`처럼 적으면 크롬이 계정 주소 전체(`https://계정.github.io/`)로 읽어서, 같은 계정에 올린 다른 앱과 같은 앱으로 취급합니다. 이 저장소를 복사해 다른 앱을 만들 때도 `id`는 적지 않습니다.
+
 ### 파일을 더하거나 뺄 때
 
 `js/`나 `css/`에 파일을 더하거나 빼면 `sw.js`의 `APP_FILES` 목록도 고칩니다. 빠뜨려도 동작은 하지만, 그 파일을 한 번 쓰기 전에는 인터넷 없이 열리지 않습니다.
