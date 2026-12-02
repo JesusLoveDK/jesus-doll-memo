@@ -34,6 +34,8 @@ export const TEXT = Object.freeze({
     left: (n, first) => `남은 할 일 ${n}개: ${first}`,
     held: (n) => `보류한 할 일 ${n}개가 있어요`,
     allDone: (n) => `할 일 ${n}개를 모두 마쳤어요`,
+    substitute: '대체공휴일',  // 공휴일이 주말이나 다른 공휴일과 겹쳐 대신 쉬는 날
+    labelOff: ', 쉬는 날',     // 화면 읽기 프로그램이 달력 칸을 읽을 때 붙인다
   },
 
   memo: {

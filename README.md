@@ -58,7 +58,7 @@
 | `storage.js` | 브라우저 저장소 읽고 쓰기 |
 | `device.js` | 기기와 브라우저 판별 |
 | `claude.js` | Claude 안에서만 있는 기능 찾기 |
-| `dates.js` | 날짜 계산과 교회 절기 |
+| `dates.js` | 날짜 계산, 교회 절기, 한국의 공휴일·명절과 대체공휴일 |
 | `store.js` | 데이터: 날짜별 할 일과 메모, 고치는 함수, 합치는 규칙 |
 | `persist.js` | 이 기기에 저장 |
 | `state.js` | 화면 상태: 보고 있는 날과 탭, 기억해 둔 테마 |
@@ -102,6 +102,10 @@
 | 인형·어린 양을 내 그림으로 | `images/`, `js/config.js` | `IMAGES` | 그림을 올리고 경로를 적습니다 |
 | 지난 할 일을 며칠 전 것까지 살필지 | `js/config.js` | `overdueDays` | 날수를 바꿉니다 |
 | 교회 절기 | `js/config.js` | `CHURCH_DAYS` | 한 줄이 절기 하나입니다. 줄을 더하거나 뺍니다 |
+| 공휴일과 명절 | `js/config.js` | `KR_DAYS` | 한 줄이 날 하나입니다. `off: true`면 빨간 날, 없으면 이름만 보입니다. 공휴일법이 바뀌면 여기를 고칩니다 |
+| 선거일, 임시공휴일 | `js/config.js` | `KR_EXTRA_DAYS` | 정해질 때마다 `'2026-06-03': '지방선거일',`처럼 한 줄을 더합니다 |
+| 음력(설날, 추석 등) | `js/config.js` | `LUNAR_MONTHS` | 2019~2050년이 들어 있습니다. 더 필요하면 한국천문연구원 달력자료에서 그 해 음력 달의 첫날을 한 줄로 더합니다 |
+| 공휴일·명절 표시 끄기 | `js/config.js` | `FEATURES`의 `krDays` | `true`를 `false`로 |
 | 판 번호 | `js/config.js` | `APP.version` | 고쳐서 배포할 때마다 날짜와 그날의 차례로 바꿉니다(예: `'2026-12-03.1'`) |
 | 의견을 받을 구글 폼 | `js/config.js` | `VOC` | 아래 '의견 보내기'를 봅니다 |
 | 의견 보내기, 진단 정보 끄기 | `js/config.js` | `FEATURES`의 `voc`, `diag` | `true`를 `false`로 |

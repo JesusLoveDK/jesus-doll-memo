@@ -9,7 +9,7 @@ import { FEATURES, ITEM_STATE, TAB, POP, KEYS, LIMITS, TIMING } from './config.j
 import { $, desk, app, el } from './dom.js';
 import { LS } from './storage.js';
 import { touchOnly, isIOS, openedFromFile } from './device.js';
-import { now, DAY_RE, keyOf, addDays, fmtDay, easter, churchDays, feastOf } from './dates.js';
+import { now, DAY_RE, keyOf, addDays, fmtDay, easter, churchDays, feastOf, krDays } from './dates.js';
 import { runtimeReady } from './claude.js';
 import { store, cleanDay, mergeDay, sig, overdueItems, addItem, removeItem, restoreItem, setState } from './store.js';
 import { loadLocal, getNamespace, saveIfPending } from './persist.js';
@@ -150,6 +150,6 @@ maybeRemind();
 
 // 점검용: 파일로 열었거나 localhost일 때만 안쪽을 내보인다
 if (openedFromFile() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  window.__jdm = { store, ui, prefs, env, sync, pushState, fn: { drawIcon, easter, churchDays, feastOf, mergeDay, cleanDay, sig, keyOf, addDays, fmtDay, overdueItems, render, gotoDay, setTheme, setTab, tick, maybeRemind, addItem, removeItem, restoreItem, setState,
+  window.__jdm = { store, ui, prefs, env, sync, pushState, fn: { drawIcon, easter, churchDays, feastOf, krDays, mergeDay, cleanDay, sig, keyOf, addDays, fmtDay, overdueItems, render, gotoDay, setTheme, setTab, tick, maybeRemind, addItem, removeItem, restoreItem, setState,
     diagLine, flushVoc, pastUndone: () => overdueItems(ui.today), setDone: (key, id, done) => setState(key, id, done ? ITEM_STATE.DONE : ITEM_STATE.TODO) } };
 }

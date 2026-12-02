@@ -1,6 +1,6 @@
-// 날짜 계산과 교회 절기. 날짜는 '2026-12-02' 모양의 글자(날짜 키)로 다룬다. 기준은 기기의 현지 시각이다.
+// 날짜 계산, 교회 절기, 한국의 공휴일과 명절. 날짜는 '2026-12-02' 모양의 글자(날짜 키)로 다룬다. 기준은 기기의 현지 시각이다.
 
-import { FEATURES, CHURCH_DAYS } from './config.js';
+import { FEATURES, CHURCH_DAYS, KR_DAYS, KR_EXTRA_DAYS, LUNAR_MONTHS } from './config.js';
 import { TEXT, WEEKDAYS } from './text.js';
 
 export const now = () => Date.now();
@@ -38,3 +38,48 @@ export function churchDays(y) {
 
 // 그날의 절기 이름. 없으면 빈 글자
 export const feastOf = (k) => (FEATURES.churchDays ? churchDays(Number(k.slice(0, 4)))[k] || '' : '');
+
+/* ───────── 한국의 공휴일과 명절 ───────── 목록은 js/config.js의 KR_DAYS, KR_EXTRA_DAYS, LUNAR_MONTHS */
+// 음력 ly년 m월 d일의 날짜 키. 그 해가 표에 없으면 빈 글자
+function lunarKey(ly, m, d) {
+  const starts = (LUNAR_MONTHS[ly] || '').split(' '), first = starts[0], mmdd = starts[m - 1];
+  if (!first || !/^\d{4}$/.test(mmdd || '')) return '';
+  const y = m > 1 && mmdd < first ? ly + 1 : ly;  // 12월 첫날이 다음 해 1월로 넘어간 경우
+  return keyOf(new Date(y, Number(mmdd.slice(0, 2)) - 1, Number(mmdd.slice(2)) + d - 1));
+}
+// 그해의 날을 { '2026-02-17': { names: ['설날'], offNames: ['설날'], off: true, … }, … } 모양으로 돌려준다. off는 쉬는 날(빨간 날)
+const krCache = {};
+export function krDays(y) {
+  if (krCache[y]) return krCache[y];
+  const map = {}, prefix = y + '-';
+  const put = (k, name, off, rule) => {
+    if (!k.startsWith(prefix)) return;
+    const e = map[k] || (map[k] = { names: [], offNames: [], off: false, offCount: 0, rules: [] });
+    if (!e.names.includes(name)) e.names.push(name);
+    if (off) { e.off = true; e.offCount += 1; if (!e.offNames.includes(name)) e.offNames.push(name); }
+    if (rule) e.rules.push(rule);
+  };
+  for (const d of KR_DAYS) {
+    if (d.since && y < d.since) continue;
+    const rule = d.sub && !(d.subSince && y < d.subSince) ? d.sub : '';
+    const keys = d.lunar ? [y - 1, y].map((ly) => lunarKey(ly, d.lunar[0], d.lunar[1])).filter(Boolean)
+      : d.month && d.day ? [`${y}-${pad2(d.month)}-${pad2(d.day)}`] : [];
+    const around = d.around || 0;
+    for (const k of keys) for (let i = -around; i <= around; i++) put(addDays(k, i), d.name, !!d.off, rule);
+  }
+  for (const [k, name] of Object.entries(KR_EXTRA_DAYS)) put(k, name, true, '');
+  // 대체공휴일: 겹친 날마다 하루씩, 그다음 첫 평일(토요일, 일요일, 쉬는 날이 아닌 날)
+  const rest = (k) => { const wd = parseKey(k).getDay(); return wd === 0 || wd === 6 || !!(map[k] && map[k].off); };
+  for (const k of Object.keys(map).sort()) {
+    const e = map[k], wd = parseKey(k).getDay();
+    if (!e.rules.length) continue;
+    const hit = e.offCount > 1 || e.rules.some((r) => (r === 'weekend' && (wd === 0 || wd === 6)) || (r === 'sunday' && wd === 0));
+    if (!hit) continue;
+    let s = addDays(k, 1);
+    while (rest(s)) s = addDays(s, 1);
+    put(s, TEXT.cal.substitute, true, '');
+  }
+  return (krCache[y] = map);
+}
+// 그날의 공휴일·명절. 없으면 null
+export const krDayOf = (k) => (FEATURES.krDays ? krDays(Number(k.slice(0, 4)))[k] || null : null);

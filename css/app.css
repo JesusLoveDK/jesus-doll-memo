@@ -210,6 +210,7 @@ body:has(.desk[data-boot]) { background: var(--paper); } /* 그동안은 종이 
 .cal-week { margin-top: 10px; font-size: var(--text-small); color: var(--ink-soft); text-align: center; }
 .cal-week .sun, .cell.sun { color: var(--sun); }
 .cal-week .sat, .cell.sat { color: var(--sat); }
+.cell.off { color: var(--sun); }  /* 공휴일(빨간 날). 토요일이어도 빨갛게 */
 .cal-grid { flex: 1 1 auto; min-height: 0; margin-top: 4px; grid-auto-rows: minmax(26px, 44px); align-content: start; row-gap: 2px; }
 #panel-cal { overflow-y: auto; }
 .cell {
@@ -233,6 +234,7 @@ body:has(.desk[data-boot]) { background: var(--paper); } /* 그동안은 종이 
 .sum-text { flex: 1; min-width: 0; }
 .sum-day { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-family: var(--font-display); font-size: 14.5px; color: var(--ink); }
 .chip { padding: 1px 8px; border-radius: 9px; background: var(--paper); border: 1.2px dashed var(--accent); color: var(--accent); font-size: 12px; }
+.chip.off { border-color: var(--sun); color: var(--sun); }  /* 공휴일 이름 */
 .sum-info { margin: 3px 0 0; font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── 메모지 ── */
