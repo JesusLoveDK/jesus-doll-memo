@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-02.3',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-02.4',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -20,6 +20,7 @@ export const FEATURES = Object.freeze({
   shortcuts: true,   // 자판 단축키
   voc: true,         // 설정 창에 '의견 보내기'를 둔다. 아래 VOC의 form이 비어 있으면 켜 두어도 보이지 않는다
   diag: true,        // 설정 창 맨 아래의 판 번호를 빠르게 다섯 번 누르면 진단 정보 창이 열린다
+  cross: true,       // 위쪽 그림에 작은 십자가를 둔다. 누르면 대속을 말하는 말씀 한 줄이 뜬다(말씀은 js/text.js의 TEXT.cross)
 });
 
 /* ───────── 테마 ───────── */
@@ -84,6 +85,7 @@ export const LIMITS = Object.freeze({
 export const TIMING = Object.freeze({
   saveDelay: 250,       // 고친 뒤 이 기기에 저장하기까지 기다리는 시간. 연달아 고치면 마지막 한 번만 저장한다
   toast: 5200,          // 알림 띠(되돌리기)가 떠 있는 시간
+  verse: 8000,          // 십자가를 눌러 띄운 말씀이 떠 있는 시간
   cheer: 1600,          // 모두 마쳤을 때 인형이 뛰는 시간
   doublePick: 450,      // 달력의 같은 날을 이 시간 안에 두 번 누르면 그 날의 할 일로 간다
   dayCheck: 20000,      // 자정이 지났는지 확인하는 간격

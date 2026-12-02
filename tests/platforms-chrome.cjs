@@ -81,7 +81,25 @@ async function runProfile(name, p, base) {
     page.on('requestfailed', (q) => { if (/fonts\.(googleapis|gstatic)/.test(q.url())) r.notes.push('웹 글꼴을 받지 못함(이 환경의 인터넷 제한일 수 있음)'); });
 
     const boot = () => page.waitForFunction(() => !document.getElementById('desk').hasAttribute('data-boot'), null, { timeout: 15000 });
+    // 위쪽 그림의 십자가: 그림 띠 안에 보이고, 다른 것에 가려지지 않고, 누르면 말씀 한 줄이 뜬다
+    const checkCross = async (label) => {
+      const x = await page.evaluate(() => {
+        const g = [...document.querySelectorAll('.cross')].find((n) => n.getBoundingClientRect().width > 0);
+        if (!g) return null;
+        const b = [...g.querySelectorAll('.cross-wood')].map((v) => v.getBoundingClientRect());
+        const l = Math.min(...b.map((v) => v.left)), rt = Math.max(...b.map((v) => v.right)), t = Math.min(...b.map((v) => v.top)), bt = Math.max(...b.map((v) => v.bottom));
+        const cx = (l + rt) / 2, cy = (t + bt) / 2, s = document.querySelector('.scene').getBoundingClientRect(), hit = document.elementFromPoint(cx, cy);
+        return { cx, cy, size: `${Math.round(rt - l)}x${Math.round(bt - t)}`, inScene: l >= s.left && rt <= s.right && t >= s.top && bt <= s.bottom, open: !!(hit && hit.closest('.cross')) };
+      });
+      c['cross-' + label] = x && x.size;
+      if (!x || !x.inScene || !x.open) { r.problems.push(`십자가(${label}): ${JSON.stringify(x)}`); return; }
+      await page.mouse.click(x.cx, x.cy); await page.waitForTimeout(200);
+      const verse = await page.evaluate(() => !document.getElementById('toast').hidden && document.getElementById('toast-text').textContent);
+      if (!verse || !/ \(.+ \d+:\d+\)$/.test(verse)) r.problems.push(`십자가 말씀(${label}): ${verse}`);
+      await page.evaluate(() => { document.getElementById('toast').hidden = true; });
+    };
     await page.goto(base); await boot();
+    await checkCross('처음 테마');
 
     const env = await page.evaluate(() => {
       const app = document.getElementById('app'), rect = app.getBoundingClientRect();
@@ -139,6 +157,7 @@ async function runProfile(name, p, base) {
         await page.click(`[data-act="theme"][data-theme-id="${id}"]`); await page.waitForTimeout(120);
         await page.keyboard.press('Escape'); await page.waitForTimeout(250);
         await page.screenshot({ path: `${OUT}/${name}-theme-${id}.png` });
+        await checkCross(id);
         await page.click('#set-btn'); await page.waitForTimeout(200);
       }
     }

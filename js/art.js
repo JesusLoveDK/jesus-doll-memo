@@ -1,7 +1,11 @@
 // 그림. 인형과 어린 양을 js/config.js의 IMAGES에 적은 그림 파일로 바꾸고, 화면의 인형으로 앱 아이콘을 그린다.
+// 위쪽 그림의 십자가를 누르면 말씀 한 줄을 띄운다.
 // 기본 그림은 index.html에 SVG로 그려져 있다.
 
-import { FEATURES, IMAGES, ICON, ICON_SHAPE } from './config.js';
+import { FEATURES, IMAGES, ICON, ICON_SHAPE, TIMING } from './config.js';
+import { TEXT } from './text.js';
+import { parseKey, todayKey } from './dates.js';
+import { showToast } from './toast.js';
 import { app, desk, el, h } from './dom.js';
 import { prefs } from './state.js';
 
@@ -24,6 +28,20 @@ export function applyArt() {
   setArt(dollSvg, 'doll-custom', artFor(IMAGES.doll, prefs.theme), 'custom-doll');
   setArt(lambSvg, 'lamb-custom sticker', artFor(IMAGES.lamb, prefs.theme), '');
   desk.classList.toggle('no-lamb', !FEATURES.lamb);
+  desk.classList.toggle('no-cross', !FEATURES.cross);
+}
+
+/* ───────── 언덕 위의 십자가 ─────────
+   위쪽 그림의 십자가를 누르면 대속을 말하는 말씀 한 줄을 알림 띠에 띄운다(TEXT.cross).
+   날마다 다른 말씀에서 시작하고, 같은 날 다시 누르면 다음 말씀으로 넘어간다. */
+let verseTurn = 0;
+export function showVerse() {
+  const list = TEXT.cross.verses;
+  if (!FEATURES.cross || !list.length) return;
+  const day = Math.floor(parseKey(todayKey()).getTime() / 864e5);
+  const v = list[(day + verseTurn) % list.length];
+  verseTurn += 1;
+  showToast(TEXT.cross.line(v.text, v.ref), null, TIMING.verse);
 }
 
 /* ───────── 아이콘 그리기 ─────────

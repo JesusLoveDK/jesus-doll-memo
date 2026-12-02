@@ -71,7 +71,7 @@
 | `diag.js` | 진단 정보: 의견에 붙는 기기·판 정보, 판 번호를 다섯 번 누르면 열리는 진단 정보 창 |
 | `voc.js` | 의견 보내기: 구글 폼으로 보내고, 인터넷이 없으면 모아 두었다가 보낸다 |
 | `settings.js` | 설정 창, 고정 안내, 진단 정보 창 열기, 백업 |
-| `art.js` | 인형과 어린 양 그림 바꾸기, 아이콘 그리기 |
+| `art.js` | 인형과 어린 양 그림 바꾸기, 아이콘 그리기, 십자가를 누르면 뜨는 말씀 |
 | `nav.js` | 전체 다시 그리기, 탭·날짜·테마 바꾸기 |
 | `keys.js` | 자판 단축키 |
 | `pin.js` | 고정(떠 있는 창, 설치한 앱의 창) |
@@ -105,6 +105,9 @@
 | 판 번호 | `js/config.js` | `APP.version` | 고쳐서 배포할 때마다 날짜와 그날의 차례로 바꿉니다(예: `'2026-12-03.1'`) |
 | 의견을 받을 구글 폼 | `js/config.js` | `VOC` | 아래 '의견 보내기'를 봅니다 |
 | 의견 보내기, 진단 정보 끄기 | `js/config.js` | `FEATURES`의 `voc`, `diag` | `true`를 `false`로 |
+| 위쪽 그림의 십자가 끄기 | `js/config.js` | `FEATURES`의 `cross` | `true`를 `false`로 |
+| 십자가를 누르면 뜨는 말씀 | `js/text.js` | `TEXT.cross`의 `verses` | 한 줄이 말씀 하나입니다(지금은 새번역 세 구절). 바꾸거나 더합니다. 떠 있는 시간은 `js/config.js`의 `TIMING.verse` |
+| 십자가의 색 | `css/tokens.css` | `--cross-wood`, `--cross-shade` | 색을 바꿉니다. 자리와 크기는 `index.html`의 `class="cross"` |
 | 앱 아이콘 | `icons/` | | [아이콘 만들기](https://jesuslovedk.github.io/jesus-doll-memo/tools/icon-maker.html)에서 PNG 10개를 받아 같은 이름으로 올립니다 |
 | 화면의 글귀 | `index.html`, `js/text.js` | 바꿀 글귀 | 따옴표 안이나 태그 사이의 글만 바꿉니다 |
 | 그려진 인형·양·배경 | `index.html` | `그림:` | SVG의 `fill` 색이나 도형을 고칩니다 |

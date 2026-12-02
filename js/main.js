@@ -23,7 +23,7 @@ import { openReminder, closeReminder, maybeRemind, remindDone, remindToday, remi
 import { openPop, closePop, togglePop, refreshSettings, exportBackup, pickBackupFile } from './settings.js';
 import { pickVocKind, sendVoc, flushVoc } from './voc.js';
 import { diagLine, copyDiag, checkUpdate, tapVersion } from './diag.js';
-import { applyArt, drawIcon } from './art.js';
+import { applyArt, drawIcon, showVerse } from './art.js';
 import { render, setTab, gotoDay, shiftMonth, setTheme, tick } from './nav.js';
 import { onKey } from './keys.js';
 import { renderPin, onPin, closeFloat, initDesktop, requestClaudeInstall, fitAppWindowOnce } from './pin.js';
@@ -86,6 +86,8 @@ app.addEventListener('click', (e) => {
     case 'ver': if (FEATURES.diag && tapVersion()) openPop(POP.DIAG); break;
     case 'diag-copy': copyDiag(); break;
     case 'diag-update': checkUpdate(); break;
+    // 위쪽 그림의 십자가를 누르면 말씀 한 줄이 뜬다
+    case 'cross': showVerse(); break;
     // 인형을 누르면 한 번 뛴다
     case 'doll':
       el.dollWrap.classList.remove('bounce'); void el.dollWrap.offsetWidth; el.dollWrap.classList.add('bounce');
