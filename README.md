@@ -42,6 +42,7 @@
 | `images/` | 인형과 어린 양을 내 그림으로 바꿀 때 그림을 올리는 폴더 |
 | `tools/icon-maker.html` | 그림 한 장으로 아이콘 PNG 10개를 만드는 도구 |
 | `tools/make-single.mjs` | 앱을 HTML 한 파일로 묶는 도구(Claude 아티팩트판, 한 파일판) |
+| `tools/manual/` | 사용 안내서 PDF(A4, 휴대폰 크기)와 인스타그램 카드 10장을 만드는 스크립트. 사이트는 쓰지 않는다. [tools/manual/README.md](tools/manual/README.md) |
 | `tests/` | 점검 스크립트. 기기별 흉내, 새 판 받기, 아이콘 점검. 사이트는 쓰지 않는다. [tests/README.md](tests/README.md) |
 | `.nojekyll` | GitHub Pages가 파일을 그대로 내보내게 함 |
 
@@ -185,3 +186,7 @@
 Claude 아티팩트판은 같은 파일을 HTML 한 파일로 묶은 것입니다. `node tools/make-single.mjs artifact 결과.html`이 `index.html`의 `site-only` 두 구간(매니페스트, 서비스 워커)을 빼고 CSS와 스크립트를 한 파일에 넣습니다. 그 판은 Claude 계정에 저장하고 기기 사이에 내용을 맞춥니다. 이 저장소를 고친 뒤 Claude에게 아티팩트판도 갱신해 달라고 하면 같은 내용으로 맞춥니다.
 
 더블클릭으로 여는 한 파일판이 필요하면 `node tools/make-single.mjs single "예수님 인형 메모지.html"`로 만듭니다.
+
+## 사용 안내서와 인스타 카드
+
+키링을 받는 분들께 드리는 사용 안내서(A4 PDF, 휴대폰 크기 PDF)와 인스타그램 카드 10장은 `node tools/manual/make.cjs`로 만듭니다. 앱 화면을 지금 저장소의 파일로 찍으므로, 앱을 고친 뒤 다시 돌리면 그림도 새 화면으로 바뀝니다. 동작이 달라졌다면 `tools/manual/build.py`(안내서)와 `tools/manual/ig.py`(카드)의 글도 함께 고칩니다. 준비물과 돌리는 법은 [tools/manual/README.md](tools/manual/README.md)에 있습니다.
