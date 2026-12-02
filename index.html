@@ -80,7 +80,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 
-/* ── desk and pad ── */
+/* ── 바탕과 메모지 틀 ── */
 .desk {
   height: 100%; display: grid; place-items: center; background: var(--desk); transition: background-color .3s;
   padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -108,7 +108,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
   .pad { max-height: none; border-radius: 0; }
 }
 
-/* ── scene ── */
+/* ── 위쪽 그림(배경, 인형, 어린 양) ── */
 .scene { position: relative; flex: none; height: 100px; }
 .scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .desk[data-theme="meadow"] .scene-meadow,
@@ -154,7 +154,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .chip-btn:hover { border-color: var(--ink-soft); }
 .chip-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-/* ── paper ── */
+/* ── 종이와 탭 ── */
 .paper {
   position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column;
   margin: -10px 10px 10px; background: var(--paper);
@@ -186,7 +186,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .nav-btn.today { padding: 0 10px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .nav-btn.today:hover { color: var(--on-accent); filter: brightness(1.1); }
 
-/* ── to-do ── */
+/* ── 할 일 ── */
 .prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bar-fill { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width .25s ease; }
@@ -252,7 +252,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .btn:hover { filter: brightness(1.1); }
 .btn:active { transform: translateY(1px); }
 
-/* ── calendar ── */
+/* ── 달력 ── */
 .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
 .cal-week { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); text-align: center; }
 .cal-week .sun, .cell.sun { color: var(--sun); }
@@ -282,7 +282,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .chip { padding: 1px 8px; border-radius: 9px; background: var(--paper); border: 1.2px dashed var(--accent); color: var(--accent); font-size: 12px; }
 .sum-info { margin: 3px 0 0; font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── memo ── */
+/* ── 메모지 ── */
 .memo-wrap { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); }
 .memo-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 #memo-text {
@@ -296,7 +296,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .desk[data-theme="xmas"] .art-xmas { display: block; }
 .memo-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--ink-soft); }
 
-/* ── toast and popover ── */
+/* ── 알림 띠와 설정 창 ── */
 .toast {
   position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 6;
   display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 28px);
@@ -340,7 +340,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; user-select: 
 .keys dt, .keys dd { margin: 0; }
 kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; border: 1.2px solid var(--line); background: var(--paper); font: 12px var(--font-display); color: var(--ink); text-align: center; }
 
-/* ── placeholder while the pad floats in its own window ── */
+/* ── 메모지가 작은 창으로 떠 있는 동안 원래 창에 보이는 안내 ── */
 .pip-holder { height: 100%; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; color: var(--ink); }
 .pip-holder p { margin: 0; font-family: var(--font-display); font-size: 17px; }
 .pip-holder .btn { background: #2F6B4F; }
@@ -663,7 +663,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
 (() => {
 'use strict';
 
-/* ───────── elements and helpers ───────── */
+/* ───────── 화면 요소와 도우미 ───────── */
 const $ = (id) => document.getElementById(id);
 const desk = $('desk'), app = $('app'), holder = $('pip-holder');
 const el = {
@@ -704,7 +704,7 @@ const now = () => Date.now();
 const CFG = Object.assign({ firstTheme: 'auto', dollImage: '', lambImage: '', showLamb: true, churchDays: true }, window.JDM_CONFIG || {});
 const uid = () => now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-/* ───────── dates ───────── */
+/* ───────── 날짜와 교회 절기 ───────── */
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -738,7 +738,7 @@ function churchDays(y) { // 교회력 가운데 날짜가 계산으로 정해지
 }
 const feastOf = (k) => (CFG.churchDays === false ? '' : churchDays(Number(k.slice(0, 4)))[k] || '');
 
-/* ───────── data: days of to-dos and one memo ───────── */
+/* ───────── 데이터: 날짜별 할 일과 메모 한 장 ───────── */
 const store = { days: {}, memo: { text: '', u: 0 } };
 const byOrder = (a, b) => a.c - b.c || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
@@ -815,7 +815,7 @@ function restoreItem(key, it) {
   d.items.sort(byOrder); touch(key);
 }
 
-/* ───────── this device's copy ───────── */
+/* ───────── 이 기기에 저장 ───────── */
 const sync = { mode: 'local', col: null, ready: false, ns: LS.get('jdm:ns') || 'local', waitTimer: 0, stalled: false, retries: 0 };
 const dataKey = (ns) => 'jdm:data:v1:' + ns;
 function loadLocal(ns) {
@@ -837,7 +837,7 @@ function saveLocal() {
   el.memoState.textContent = ok ? '자동 저장됨' : '이 기기에 저장하지 못했어요';
 }
 
-/* ───────── account copy (Claude artifact database), when the page has one ───────── */
+/* ───────── 계정에 저장(Claude 아티팩트판에서만) ───────── */
 const hasRuntime = () => !!window.claude && typeof window.claude.use === 'function';
 const runtimeReady = new Promise((resolve) => { // the viewer's runtime may attach a moment after this script first runs
   if (window.__JDM_STANDALONE__ === true) { resolve(false); return; } // a copy built to run on its own, outside Claude
@@ -975,7 +975,7 @@ function syncText() {
 }
 function renderSync() { const p = el.pop.querySelector('#sync-text'); if (p) p.textContent = syncText(); }
 
-/* ───────── view state ───────── */
+/* ───────── 화면 상태 ───────── */
 const THEMES = [['meadow', '풀밭'], ['snow', '눈 오는 날'], ['xmas', '성탄']];
 const seasonTheme = () => { const m = new Date().getMonth(); return m === 11 ? 'xmas' : m <= 1 ? 'snow' : 'meadow'; };
 const prefs = Object.assign({ theme: '', tab: 'todo', pin: false }, LS.json('jdm:ui:v1') || {});
@@ -1002,7 +1002,7 @@ function keepStorage() {
   try { if (navigator.storage && navigator.storage.persist && !/Firefox\//.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch { /* 없는 브라우저 */ }
 }
 
-/* ───────── to-do tab ───────── */
+/* ───────── 할 일 탭 ───────── */
 function rowEl(it) {
   const li = h('li', { class: 'row' + (it.done ? ' done' : ''), 'data-id': it.id });
   const chk = h('button', { type: 'button', class: 'chk', 'data-act': 'toggle', role: 'checkbox', 'aria-checked': String(it.done), 'aria-label': `${it.text} 완료 표시` },
@@ -1116,7 +1116,7 @@ function cheerIfAllDone() {
   clearTimeout(cheerTimer); cheerTimer = setTimeout(() => app.classList.remove('cheering'), 1600);
 }
 
-/* ───────── calendar tab ───────── */
+/* ───────── 달력 탭 ───────── */
 function renderCal() {
   const [y, m] = ui.month.split('-').map(Number);
   el.calTitle.textContent = `${y}년 ${m}월`;
@@ -1159,7 +1159,7 @@ function renderSummary() {
   el.sumInfo.textContent = info; el.sumInfo.title = info;
 }
 
-/* ───────── memo tab ───────── */
+/* ───────── 메모지 탭 ───────── */
 function syncMemoField() {
   if (el.memo.value === store.memo.text) return;
   const active = app.ownerDocument.activeElement === el.memo, a = el.memo.selectionStart, b = el.memo.selectionEnd;
@@ -1173,7 +1173,7 @@ function onMemoInput() {
   saveLocalSoon(); queuePush('memo', 1500);
 }
 
-/* ───────── rendering and navigation ───────── */
+/* ───────── 그리기와 이동 ───────── */
 function render() { renderTodo(); renderCal(); syncMemoField(); }
 function setTab(tab, focus) {
   if (ui.editing) finishEdit(true);
@@ -1210,7 +1210,7 @@ function tick() { // the pad stays open for days: follow the calendar past midni
   render();
 }
 
-/* ───────── toast and popover ───────── */
+/* ───────── 알림 띠와 설정 창 ───────── */
 let toastTimer = 0, toastFn = null;
 function showToast(text, action, ms) {
   clearTimeout(toastTimer);
@@ -1348,7 +1348,7 @@ function applyArt() {
   desk.classList.toggle('no-lamb', CFG.showLamb === false);
 }
 
-/* ───────── keeping the pad on top ───────── */
+/* ───────── 고정(항상 위) ───────── */
 function renderPin() {
   const on = env.inApp ? env.pinned : !!env.pip;
   el.pinBtn.setAttribute('aria-pressed', String(on));
@@ -1455,7 +1455,7 @@ async function initDesktop() {
   renderPin();
 }
 
-/* ───────── events ───────── */
+/* ───────── 이벤트 ───────── */
 app.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act]');
   if (!t || !app.contains(t)) return;
@@ -1551,7 +1551,7 @@ window.addEventListener('pagehide', () => { if (saveTimer) saveLocal(); });
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); env.installEvt = e; if (popKind === 'settings') openPop('settings'); });
 window.addEventListener('appinstalled', () => { env.installEvt = null; });
 
-/* ───────── start ───────── */
+/* ───────── 시작 ───────── */
 desk.dataset.theme = prefs.theme;
 applyArt();
 desk.classList.toggle('no-pin', touchOnly()); // 손가락만 쓰는 휴대폰과 태블릿에는 '항상 위'가 없어 고정 버튼을 숨긴다
