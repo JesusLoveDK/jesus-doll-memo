@@ -1,0 +1,129 @@
+// 스크립트가 만드는 글귀. 처음부터 화면에 있는 글귀(탭 이름, 버튼 이름, 입력 칸의 안내)는 index.html에 있다.
+
+export const WEEKDAYS = Object.freeze(['일', '월', '화', '수', '목', '금', '토']);
+
+export const TEXT = Object.freeze({
+  undo: '되돌리기',
+
+  date: {
+    day: (month, day, weekday) => `${month}월 ${day}일 ${weekday}요일`,
+    month: (year, month) => `${year}년 ${month}월`,
+  },
+
+  todo: {
+    count: (done, total, hold) => `완료 ${done} / ${total}` + (hold ? ` (보류 ${hold})` : ''),
+    emptyToday: '오늘의 할 일을 적어보세요',
+    emptyOther: '이 날의 할 일을 적어보세요',
+    overdue: (n) => `지난 할 일 ${n}개 살펴보기`,        // 지난 할 일 알림을 여는 버튼
+    carry: (n) => `지난 할 일 ${n}개 오늘로 가져오기`,   // 알림 기능을 껐을 때의 버튼
+    carried: (n) => `지난 할 일 ${n}개를 오늘로 가져왔어요`,
+    deleted: '할 일을 지웠어요',
+    hold: '보류',
+    checkLabel: (text) => `${text} 완료 표시`,
+    editLabel: (text) => `${text} 고치기`,
+    deleteLabel: (text) => `${text} 지우기`,
+    unholdLabel: (text) => `${text} 보류 풀기`,
+    editField: '할 일 고치기',
+  },
+
+  cal: {
+    today: '오늘',
+    labelToday: ', 오늘',
+    labelCount: (n) => `, 할 일 ${n}개`,
+    none: '등록된 할 일이 없어요',
+    left: (n, first) => `남은 할 일 ${n}개: ${first}`,
+    held: (n) => `보류한 할 일 ${n}개가 있어요`,
+    allDone: (n) => `할 일 ${n}개를 모두 마쳤어요`,
+  },
+
+  memo: {
+    saving: '저장 중…',
+    saved: '자동 저장됨',
+    failed: '이 기기에 저장하지 못했어요',
+  },
+
+  remind: {
+    title: (n) => `지난 할 일 ${n}개`,
+    today: '오늘로',
+    hold: '보류',
+    doneLabel: (text) => `${text} 완료로 표시`,
+    todayLabel: (text) => `${text} 오늘로 가져오기`,
+    holdLabel: (text) => `${text} 보류`,
+    markedDone: '완료로 표시했어요',
+    movedToday: '오늘로 가져왔어요',
+    held: '보류해 두었어요',
+  },
+
+  settings: {
+    title: '설정',
+    theme: '테마',
+    save: '저장',
+    backupSave: '백업 저장',
+    backupLoad: '백업 불러오기',
+    backupFile: '백업 파일 고르기',
+    backupNote: '불러오면 지금 내용과 합쳐져요.',
+    safariPhone: '사파리는 일주일 넘게 열지 않은 사이트의 내용을 지울 수 있어요. 홈 화면에 추가해 두면 지워지지 않아요.',
+    safariDesktop: '사파리는 일주일 넘게 열지 않은 사이트의 내용을 지울 수 있어요. 가끔 백업을 저장해 두세요.',
+    install: '앱으로 설치',
+    installPhone: '홈 화면에서 앱처럼 열 수 있어요.',
+    installDesktop: '주소창 없는 작은 창으로 열 수 있어요.',
+    installPhoneButton: '홈 화면에 추가',
+    installDesktopButton: '이 컴퓨터에 설치',
+    iosTitle: '홈 화면에 추가',
+    iosHow: "공유 버튼을 누르고 '홈 화면에 추가'를 고르면 앱처럼 열 수 있어요.",
+    iosNote: '홈 화면 앱은 사파리와 따로 저장해요. 쓰던 내용은 백업 저장과 불러오기로 옮겨요.',
+    shortcuts: '단축키',
+    shortcutList: [  // [누르는 키들, 하는 일]. 동작은 js/keys.js에 있다
+      [['Enter'], '할 일 추가'],
+      [['←', '→'], '하루 앞뒤로'],
+      [['1', '2', '3'], '탭 바꾸기'],
+      [['T'], '오늘로'],
+      [['N'], '할 일 입력 칸으로'],
+    ],
+  },
+
+  sync: {  // 설정 창의 '저장' 안내. 키는 js/config.js의 SYNC_MODE 값이다
+    synced: 'Claude 계정에 저장돼요. 다른 기기에서 열어도 같은 내용이 보여요.',
+    stalled: '계정 저장소에 닿지 못하고 있어요. 지금은 이 기기에 저장하고, 연결되면 맞춰 둘게요.',
+    connecting: '계정 저장소에 연결하는 중이에요.',
+    waiting: '계정 저장소에 아직 닿지 못했어요. 지금은 이 기기에 저장하고, 연결되면 맞춰 둘게요.',
+    readonly: '계정 저장소를 쓸 수 없어서 지금은 이 브라우저에만 저장돼요.',
+    full: '계정 저장소가 가득 찼어요. 지금은 이 브라우저에만 저장돼요.',
+    local: '이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.',
+  },
+
+  backup: {
+    shareTitle: (app) => `${app} 백업`,
+    fileName: (app, day) => `${app.replace(/\s+/g, '-')}-백업-${day}.json`,
+    shared: '백업 파일을 내보냈어요',
+    saved: '백업 파일을 저장했어요',
+    unreadable: '파일을 읽지 못했어요',
+    notBackup: '메모지 백업 파일이 아니에요',
+    merged: '백업을 불러와 합쳤어요',
+    same: '백업과 지금 내용이 같아요',
+  },
+
+  pin: {
+    on: '고정 켜짐',
+    off: '고정 꺼짐',
+    helpLabel: '고정 안내',
+    helpTitle: '창을 항상 맨 위에 두기',
+    helpBrowser: '이 브라우저에서는 고정을 쓸 수 없어요. 크롬이나 엣지에서 열면 메모지가 작은 창으로 떠서 다른 창 위에 있어요.',
+    helpInstall: '고정은 설치한 앱에서 쓸 수 있어요. 앱으로 설치하면 윈도우와 맥에서 작은 창으로 띄워 둘 수 있어요.',
+    helpInstalled: '이 컴퓨터에 앱이 설치돼 있어요. 설치한 앱에서 고정 버튼을 눌러 주세요.',
+    helpClaude: '고정은 설치한 앱에서 쓸 수 있어요. Claude 데스크톱 앱에서 이 페이지를 열고 메뉴의 앱으로 설치(Install as app)를 누르면 돼요.',
+    install: '앱으로 설치',
+    open: '앱 열기',
+    nextOpen: '앱을 다시 열면 적용돼요',
+    denied: '고정 권한이 꺼져 있어요',
+    unavailable: '이 창에서는 고정을 쓸 수 없어요',
+    permission: '권한 열기',
+    installStarted: '앱 설치를 시작했어요',
+    installFailed: '지금은 설치할 수 없어요',
+  },
+
+  update: {
+    ready: '새 판이 준비됐어요',
+    reload: '새로 고침',
+  },
+});

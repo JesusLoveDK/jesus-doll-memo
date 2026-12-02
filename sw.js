@@ -1,56 +1,98 @@
-// 인터넷이 없어도 메모지가 열리게 하는 저장 처리(서비스 워커).
-// - 화면(index.html)은 인터넷이 되면 항상 새것을 받아 보여 주고, 안 되면 저장해 둔 것을 보여 준다.
-//   그래서 저장소를 고치면 다음에 열 때 바로 새 화면이 나온다.
-// - 아이콘, 글꼴 같은 나머지 파일은 저장해 둔 것을 먼저 쓰고 뒤에서 새것으로 바꿔 둔다.
-// 저장해 둔 것을 한꺼번에 비우고 싶을 때만 아래 이름의 숫자를 올린다.
-const CACHE = 'jdm-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './manifest.mac.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
-const WAIT_MS = 3000; // 화면을 새로 받을 때 이만큼 기다려 보고, 늦으면 저장해 둔 화면을 먼저 보여 준다
+// 서비스 워커. 인터넷이 없어도 메모지가 열리게 한다.
+//
+// 1. 받아 둔 파일로 바로 연다. 인터넷을 기다리지 않는다.
+// 2. 화면을 연 뒤, 뒤에서 받아 둔 파일 전부를 저장소의 새 파일과 견준다.
+// 3. 달라진 것이 있으면 모두 받은 다음 한꺼번에 바꾸고, 화면에 알린다(js/update.js가 받아 새로 고친다).
+//    하나라도 받지 못하면 아무것도 바꾸지 않는다. 그래서 새 파일과 예전 파일이 섞여 열리지 않는다.
+
+const CACHE = 'jdm-v3';  // 받아 둔 것을 통째로 비우고 다시 받게 하고 싶을 때만 숫자를 올린다
+
+// 앱을 이루는 파일. 설치할 때 모두 받아 둔다. 파일을 더하거나 빼면 이 목록도 고친다.
+// (빠뜨려도 처음 쓸 때 받아 두므로 동작은 하지만, 그 전에는 인터넷 없이 열 수 없다.)
+const APP_FILES = [
+  './index.html',
+  './css/tokens.css', './css/app.css',
+  './js/main.js', './js/config.js', './js/text.js', './js/hub.js', './js/dom.js', './js/storage.js', './js/device.js', './js/claude.js',
+  './js/dates.js', './js/store.js', './js/persist.js', './js/sync.js', './js/state.js', './js/toast.js',
+  './js/todo.js', './js/calendar.js', './js/memo.js', './js/reminder.js', './js/settings.js', './js/art.js',
+  './js/nav.js', './js/keys.js', './js/pin.js', './js/update.js',
+  './manifest.webmanifest', './manifest.mac.webmanifest',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+];
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const HOME = new URL('./', self.location).pathname;  // 메모지가 놓인 폴더. 예: /jesus-doll-memo/
+
+const dropOldCaches = () => caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))));
 
 self.addEventListener('install', (e) => {
+  // 목록의 파일을 하나씩 받아 둔다. 목록에 잘못 적힌 파일이 있어도 나머지는 받아 두고 설치를 마친다
   e.waitUntil(caches.open(CACHE)
-    .then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' }))))
+    .then((c) => Promise.all(APP_FILES.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil(dropOldCaches().then(() => self.clients.claim()));
 });
 
-// 화면: 새것 먼저, 안 되면 저장해 둔 것
-async function page(e) {
+// 받아 둔 것을 준다. 없으면 인터넷에서 받아 주고 받아 둔다. refresh가 true면 받아 둔 것을 준 뒤에도 새것을 받아 바꿔 둔다(글꼴)
+async function savedFirst(e, key, refresh) {
   const cache = await caches.open(CACHE);
-  const fresh = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
-    .then((res) => { if (res && res.ok && !res.redirected) cache.put('./index.html', res.clone()); return res; })
-    .catch(() => null);
-  e.waitUntil(fresh);
-  const first = await Promise.race([fresh, new Promise((r) => setTimeout(() => r(null), WAIT_MS))]);
-  if (first && first.ok) return first;
-  const saved = (await cache.match('./index.html')) || (await cache.match('./'));
-  return saved || (await fresh) || Response.error();
-}
-// 나머지: 저장해 둔 것 먼저, 뒤에서 새것으로 바꿔 둠
-async function asset(e) {
-  const cache = await caches.open(CACHE);
+  const saved = await cache.match(key);
+  if (saved && !refresh) return saved;
   const fresh = fetch(e.request)
-    .then((res) => { if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res.clone()); return res; })
+    .then((res) => { if (res && (res.ok || res.type === 'opaque') && !res.redirected) cache.put(key, res.clone()); return res; })
     .catch(() => null);
-  e.waitUntil(fresh);
-  return (await cache.match(e.request)) || (await fresh) || Response.error();
+  if (saved) { e.waitUntil(fresh); return saved; }
+  return (await fresh) || Response.error();
 }
+
+// 받아 둔 파일 전부를 새 파일과 견주어, 달라진 것이 있으면 한꺼번에 바꾸고 화면에 알린다
+let refreshing = null;
+function refreshAll() {
+  if (!refreshing) refreshing = compareAndReplace().catch(() => {}).then(() => { refreshing = null; });
+  return refreshing;
+}
+async function sameBytes(a, b) {
+  const [x, y] = await Promise.all([a.clone().arrayBuffer(), b.clone().arrayBuffer()]);
+  if (x.byteLength !== y.byteLength) return false;
+  const p = new Uint8Array(x), q = new Uint8Array(y);
+  for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return false;
+  return true;
+}
+async function compareAndReplace() {
+  await dropOldCaches();
+  const cache = await caches.open(CACHE);
+  const mine = (await cache.keys()).filter((r) => new URL(r.url).origin === self.location.origin);
+  const fresh = await Promise.all(mine.map((r) => fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => null)));
+  if (fresh.some((res) => !res)) return;  // 인터넷이 없거나 끊겼다. 받아 둔 것을 그대로 둔다
+  const changed = [], gone = [];
+  for (let i = 0; i < mine.length; i++) {
+    const res = fresh[i];
+    if (res.status === 404) { gone.push(mine[i]); continue; }  // 저장소에서 지운 파일
+    if (!res.ok || res.redirected) return;
+    const old = await cache.match(mine[i]);
+    if (!old || !(await sameBytes(old, res))) changed.push([mine[i], res]);
+  }
+  if (!changed.length && !gone.length) return;
+  await Promise.all([...changed.map(([req, res]) => cache.put(req, res)), ...gone.map((req) => cache.delete(req))]);
+  if (!changed.length) return;
+  const pages = await self.clients.matchAll({ type: 'window' });
+  for (const page of pages) page.postMessage({ type: 'jdm-updated', files: changed.map(([req]) => new URL(req.url).pathname.slice(HOME.length)) });
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (url.origin !== self.location.origin && !font) return;
+  if (FONT_HOSTS.includes(url.hostname)) { e.respondWith(savedFirst(e, req, true)); return; }
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/tools/')) return;  // 도구 페이지는 늘 인터넷에서 받는다
   if (req.mode === 'navigate') {
-    // 메모지 화면 주소(폴더 주소와 index.html)만 맡는다. 도구 페이지 같은 다른 주소는 그대로 인터넷에서 받는다
-    const home = new URL('./', self.location).pathname;
-    if (url.origin === self.location.origin && (url.pathname === home || url.pathname === home + 'index.html')) e.respondWith(page(e));
+    // 메모지 화면 주소(폴더 주소와 index.html)만 맡는다
+    if (url.pathname !== HOME && url.pathname !== HOME + 'index.html') return;
+    e.respondWith(savedFirst(e, './index.html', false));
+    e.waitUntil(refreshAll());
     return;
   }
-  if (url.origin === self.location.origin && url.pathname.includes('/tools/')) return;
-  e.respondWith(asset(e));
+  e.respondWith(savedFirst(e, req, false));
 });

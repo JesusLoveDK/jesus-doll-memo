@@ -1,0 +1,96 @@
+/* 디자인 값. 색, 글꼴, 크기, 여백은 이 파일에서만 바꾼다. 모양을 정하는 규칙은 css/app.css에 있다.
+   창이 좁거나 낮을 때 배치를 바꾸는 기준(480px, 600px, 560px)은 @media에 변수를 쓸 수 없어 숫자로 적는다. */
+
+:root {
+  color-scheme: light;
+
+  /* ── 글꼴 ── */
+  --font-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;      /* 제목과 버튼 */
+  --font-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; /* 본문 */
+  --text: 15.5px;          /* 할 일, 탭 이름 */
+  --text-edit: 15.5px;     /* 메모와 고치는 칸. 손가락 기기에서는 아래에서 16px로 바뀐다 */
+  --text-input: 15px;      /* 할 일 입력 칸. 손가락 기기에서는 16px */
+  --text-ui: 13.5px;       /* 작은 버튼 */
+  --text-small: 12.5px;    /* 진행 표시, 안내 글 */
+  --text-title: 19px;      /* 날짜 제목 */
+
+  /* ── 색: 풀밭 테마(기본). 다른 테마는 파일 끝에서 바뀌는 값만 다시 적는다 ── */
+  --desk: #DCEADF;         /* 메모지 바깥 바탕 */
+  --frame: #8FC58C;        /* 종이 둘레의 틀 */
+  --paper: #FFFDF7;        /* 종이. 인형 옷의 흰색 */
+  --ink: #3A2E27;          /* 글자 */
+  --ink-soft: #7D6F65;     /* 흐린 글자 */
+  --line: #E3D9C7;         /* 바느질 선과 테두리 */
+  --accent: #2F6B4F;       /* 강조색: 고른 탭, 버튼, 진행 막대 */
+  --accent-soft: #E1EFE4;  /* 옅은 강조색 */
+  --on-accent: #FFFFFF;    /* 강조색 위의 글자 */
+  --sash: #D4483B;         /* 인형 띠의 빨강. 테마가 바뀌어도 같다 */
+  --sun: #CF3F33;          /* 달력의 일요일 */
+  --sat: #2F66A8;          /* 달력의 토요일 */
+  --gold: #DDA62E;         /* 달력의 절기 별 */
+  --sky-top: #BDE0F1;      /* 위쪽 그림의 하늘, 위 */
+  --sky-bottom: #E8F5EC;   /* 위쪽 그림의 하늘, 아래 */
+
+  /* ── 메모지 틀 ── */
+  --pad-max-w: 400px;      /* 메모지의 가장 큰 너비 */
+  --pad-max-h: 692px;      /* 메모지의 가장 큰 높이 */
+  --pad-radius: 24px;
+  --desk-gap-y: 20px;      /* 창의 위아래 가장자리와 메모지 사이 */
+  --desk-gap-x: 16px;      /* 창의 좌우 가장자리와 메모지 사이 */
+
+  /* ── 위쪽 그림 ── */
+  --ceiling: 28px;         /* 천장: 인형 머리 위로 비워 두는 높이 */
+  --scene-h: 100px;        /* 그림 띠의 높이. 천장은 여기에 더해진다 */
+  --doll-w: 78px;          /* 인형의 너비 */
+  --doll-x: 14px;          /* 인형의 왼쪽 자리 */
+  --doll-y: 5px;           /* 인형의 위쪽 자리. 천장 바로 아래에서부터 잰다 */
+  --lamb-w: 52px;          /* 어린 양 */
+  --lamb-x: 100px;
+  --lamb-y: 50px;
+  --ctrl-top: 10px;        /* 고정·설정 버튼의 자리. 천장과 상관없이 창 위쪽에서 잰다 */
+  --ctrl-right: 12px;
+
+  /* ── 종이 ── */
+  --paper-gap: 10px;       /* 종이와 틀 사이 */
+  --paper-overlap: 10px;   /* 종이가 그림 띠 위로 올라오는 높이 */
+  --paper-radius: 18px;
+  --panel-gap: 14px;       /* 종이 안쪽 여백 */
+
+  /* ── 누르는 것의 크기 ── */
+  --tab-h: 36px;           /* 탭 */
+  --btn-h: 40px;           /* 추가 버튼과 입력 칸 */
+  --chip-h: 30px;          /* 고정·설정 버튼 */
+  --nav-h: 28px;           /* 날짜 이동 버튼 */
+  --mini-h: 28px;          /* 지난 할 일 알림의 '오늘로', '보류' */
+  --row-h: 44px;           /* 할 일 한 줄의 가장 낮은 높이 */
+  --ico-w: 30px;           /* 고치기·지우기 버튼 */
+  --ico-h: 34px;
+
+  /* ── 창 크기. 스크립트(js/pin.js)가 읽는다 ── */
+  --float-w: 384px;        /* 고정했을 때 뜨는 작은 창 */
+  --float-h: 676px;
+  --app-w: 400px;          /* 설치한 앱을 처음 열 때의 창 */
+  --app-h: 728px;
+}
+
+/* 손가락으로 누르는 기기: 입력 칸은 16px 이상(아이폰이 화면을 확대하지 않게), 버튼은 크게 */
+@media (pointer: coarse) {
+  :root { --text-edit: 16px; --text-input: 16px; --tab-h: 40px; --chip-h: 34px; --nav-h: 34px; --mini-h: 34px; --ico-w: 38px; --ico-h: 44px; }
+}
+/* 낮은 창: 천장을 줄여 목록이 들어갈 자리를 지킨다 */
+@media (max-height: 560px) {
+  :root { --ceiling: 8px; }
+}
+
+/* ── 눈 오는 날 테마 ── */
+.desk[data-theme="snow"] {
+  --desk: #D3E2EE; --frame: #ECF3F9; --paper: #FDFEFF; --ink: #263A4F; --ink-soft: #62768A;
+  --line: #C9DAE8; --accent: #2D5B8C; --accent-soft: #E0ECF6;
+  --sky-top: #B0CDE7; --sky-bottom: #DCEAF5;
+}
+/* ── 성탄 테마. 하늘 대신 틀의 격자무늬가 보인다 ── */
+.desk[data-theme="xmas"] {
+  --desk: #2F4A39; --frame: #F3E6CF; --paper: #FFFBF1; --ink: #452C24; --ink-soft: #836B5E;
+  --line: #E2CFAF; --accent: #B8372F; --accent-soft: #F8E4DC;
+  --sky-top: transparent; --sky-bottom: transparent;
+}

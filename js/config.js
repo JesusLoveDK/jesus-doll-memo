@@ -1,0 +1,147 @@
+// 설정. 기능을 켜고 끄는 값, 그림 경로, 상태값의 이름, 제한, 시간, 저장 키를 한곳에 모았다.
+// 화면의 색·크기·여백은 css/tokens.css에 있다. 조절하는 값은 이 두 파일에만 둔다.
+
+/* ───────── 앱 ───────── */
+export const APP = Object.freeze({
+  name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
+  id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
+  backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
+});
+
+/* ───────── 기능 켜고 끄기 ───────── */
+export const FEATURES = Object.freeze({
+  lamb: true,        // 어린 양을 보인다
+  churchDays: true,  // 달력에 교회 절기를 표시한다
+  reminder: true,    // 날짜가 지난 미완료 할 일을 다음 날 처음 열 때 알린다. 끄면 '오늘로 가져오기' 버튼만 남는다
+  cheer: true,       // 하루 할 일을 모두 마치면 인형이 뛰고 하트가 뜬다
+  backup: true,      // 설정 창에 백업 저장과 불러오기를 둔다(사이트판)
+  install: true,     // 설정 창에 설치 버튼과 홈 화면 안내를 둔다(사이트판)
+  shortcuts: true,   // 자판 단축키
+});
+
+/* ───────── 테마 ───────── */
+export const THEME = Object.freeze({ MEADOW: 'meadow', SNOW: 'snow', XMAS: 'xmas' });
+// 설정 창에 보이는 순서와 이름. id는 css/tokens.css의 data-theme 값, index.html의 그림 이름(scene-…, st-…, art-…)과 같아야 한다
+export const THEMES = Object.freeze([
+  { id: THEME.MEADOW, name: '풀밭' },
+  { id: THEME.SNOW, name: '눈 오는 날' },
+  { id: THEME.XMAS, name: '성탄' },
+]);
+export const FIRST_THEME = 'auto';  // 처음 열 때의 테마. 'auto'면 아래 달별 표를 따르고, THEME 값 하나를 적으면 늘 그 테마로 시작한다
+export const THEME_BY_MONTH = Object.freeze([  // 'auto'일 때 1월부터 12월까지의 테마
+  THEME.SNOW, THEME.SNOW, THEME.MEADOW, THEME.MEADOW, THEME.MEADOW, THEME.MEADOW,
+  THEME.MEADOW, THEME.MEADOW, THEME.MEADOW, THEME.MEADOW, THEME.MEADOW, THEME.XMAS,
+]);
+
+/* ───────── 그림 ─────────
+   비우면 index.html에 그려 둔 기본 그림을 쓴다. 경로 하나를 적으면 모든 테마에 그 그림을 쓴다.
+   테마마다 다르게 하려면 { meadow: 'images/doll.png', snow: 'images/doll-snow.png', xmas: 'images/doll-xmas.png' }처럼 적는다.
+   적지 않은 테마는 meadow 그림을 쓴다. 파일을 읽지 못하면 기본 그림으로 돌아간다. */
+export const IMAGES = Object.freeze({
+  doll: '',  // 인형. 예: 'images/doll.png'
+  lamb: '',  // 어린 양. 예: 'images/lamb.png'
+});
+
+/* ───────── 상태값 ───────── */
+// 할 일 하나의 상태. 저장되는 값이므로 이름을 바꾸면 예전 내용을 읽지 못한다
+export const ITEM_STATE = Object.freeze({
+  TODO: 'todo',  // 아직 하지 않음
+  DONE: 'done',  // 완료
+  HOLD: 'hold',  // 보류: 하지 않았지만 지난 할 일 알림에서는 빼 둔다
+});
+export const TAB = Object.freeze({ TODO: 'todo', CAL: 'cal', MEMO: 'memo' });  // 탭. index.html의 data-tab, panel-… 과 같아야 한다
+export const POP = Object.freeze({ SETTINGS: 'settings', PIN: 'pin' });        // 위쪽 버튼 아래에 펼쳐지는 작은 창의 종류
+export const SYNC_MODE = Object.freeze({  // 계정 저장(Claude 아티팩트판)의 상태
+  LOCAL: 'local',            // 계정 저장소 없음. 이 기기에만 저장
+  CONNECTING: 'connecting',  // 연결하는 중
+  WAITING: 'waiting',        // 아직 닿지 못함. 다시 시도하는 중
+  SYNCED: 'synced',          // 계정에 저장됨
+  READONLY: 'readonly',      // 계정 저장소가 쓰기를 거절함
+  FULL: 'full',              // 계정 저장소가 가득 참
+});
+export const INSTALL = Object.freeze({ UNAVAILABLE: 'unavailable', AVAILABLE: 'available', INSTALLED: 'installed' });  // Claude 데스크톱 앱이 알려 주는 설치 상태
+export const ICON_SHAPE = Object.freeze({ MAC: 'mac', TILE: 'tile', FULL: 'full' });  // 아이콘 모양: 맥 틀, 모서리가 둥근 정사각형, 가득 찬 정사각형
+
+/* ───────── 제한 ───────── */
+export const LIMITS = Object.freeze({
+  itemText: 200,        // 할 일 한 줄에 입력할 수 있는 글자 수
+  itemTextStored: 500,  // 저장된 것을 읽을 때 받아 주는 글자 수
+  memoText: 50000,      // 메모지의 글자 수
+  itemsPerDay: 300,     // 하루치 할 일의 수
+  deletesPerDay: 600,   // 하루치에 남겨 두는 지운 기록의 수
+  idLength: 40,         // 항목 id의 길이
+  overdueDays: 30,      // 지난 할 일을 며칠 전 것까지 살피는지
+});
+
+/* ───────── 시간(밀리초) ───────── */
+export const TIMING = Object.freeze({
+  saveDelay: 250,       // 고친 뒤 이 기기에 저장하기까지 기다리는 시간. 연달아 고치면 마지막 한 번만 저장한다
+  toast: 5200,          // 알림 띠(되돌리기)가 떠 있는 시간
+  cheer: 1600,          // 모두 마쳤을 때 인형이 뛰는 시간
+  doublePick: 450,      // 달력의 같은 날을 이 시간 안에 두 번 누르면 그 날의 할 일로 간다
+  dayCheck: 20000,      // 자정이 지났는지 확인하는 간격
+  resumeWindow: 20000,  // 설치한 Claude 앱이 창을 다시 만들 때, 이 시간 안이면 보던 자리로 돌아간다
+  memoQuiet: 5000,      // 메모를 치는 중에는 다른 기기의 메모를 이만큼 쉰 뒤에 받는다
+  iosScrollFix: 80,     // 아이폰: 자판이 내려간 뒤 화면 위치를 되돌리기까지
+  updateQuiet: 10000,   // 새 판으로 스스로 새로 고친 뒤 이 시간 안에는 다시 새로 고치지 않는다
+  runtimePoll: 150,     // Claude 런타임이 붙었는지 확인하는 간격
+  runtimeTries: 20,     // 그 확인의 횟수
+  // 계정에 보내기(Claude 아티팩트판)
+  push: 700,            // 고친 뒤 계정에 보내기까지
+  pushMemo: 1500,       // 메모를 친 뒤 계정에 보내기까지
+  pushAgain: 400,       // 보내는 사이에 또 고쳤을 때 다시 보내기까지
+  pushRemote: 500,      // 받은 내용과 합친 결과를 되돌려 보내기까지
+  pushMissing: 300,     // 계정에 없는 날을 보내기까지
+  pushOnline: 200,      // 인터넷이 돌아왔을 때 밀린 것을 보내기까지
+  pushRetry: 1500,      // 실패했을 때 다시 보내는 간격(횟수만큼 곱한다)
+  pushRetryJitter: 800, // 그 간격에 더하는 무작위 시간
+  pushRetries: 3,       // 다시 보내는 횟수
+  syncWait: 10000,      // 연결을 기다리다 '아직 닿지 못함'으로 바꾸기까지
+  listenRetry: 15000,   // 연결이 끊겼을 때 다시 여는 간격(횟수만큼 곱한다)
+  listenRetries: 3,     // 다시 여는 횟수
+});
+
+/* ───────── 저장 키 ─────────
+   브라우저 저장소(localStorage)에 쓰는 이름. 바꾸면 저장된 내용을 찾지 못하므로 바꾸지 않는다. */
+export const KEYS = Object.freeze({
+  data: 'jdm:data:v1:',     // 할 일과 메모. 뒤에 저장 이름(local 또는 계정 id)이 붙는다
+  ui: 'jdm:ui:v1',          // 테마, 열린 탭, 고정 여부, 지난 할 일 알림을 본 날
+  namespace: 'jdm:ns',      // 지금 쓰는 저장 이름
+  keep: 'jdm:keep',         // 브라우저에 오래 보관을 청했다는 표시
+  sized: 'jdm:sized',       // 설치한 앱의 창 크기를 한 번 맞췄다는 표시
+  resume: 'jdm:resume',     // 설치한 Claude 앱: 창을 다시 만들기 전에 보던 자리
+  bounds: 'jdm:bounds',     // 설치한 Claude 앱: 창을 다시 만들기 전의 위치
+  pinTry: 'jdm:pinTry',     // 설치한 Claude 앱: 고정을 한 번 다시 시도했다는 표시
+  placed: 'jdm:placed',     // 설치한 Claude 앱: 창을 처음 자리에 놓았다는 표시
+  reloaded: 'jdm:reloaded', // (sessionStorage) 새 판으로 스스로 새로 고친 시각
+});
+
+/* ───────── 교회 절기 ─────────
+   달력에 표시하는 날. 한 줄이 절기 하나다. 날짜는 세 가지 방법으로 적는다.
+     fromEaster: 날수      부활절에서 며칠 뒤(앞이면 음수)
+     advent: true          성탄절 전 네 번째 주일(대림절 첫째 주일)
+     month: 달, day: 날    해마다 같은 날 */
+export const CHURCH_DAYS = Object.freeze([
+  { name: '사순절 시작', fromEaster: -46 },
+  { name: '종려주일', fromEaster: -7 },
+  { name: '성금요일', fromEaster: -2 },
+  { name: '부활절', fromEaster: 0 },
+  { name: '성령강림절', fromEaster: 49 },
+  { name: '대림절 시작', advent: true },
+  { name: '성탄절', month: 12, day: 25 },
+]);
+
+/* ───────── 아이콘 그리기 ─────────
+   설치한 Claude 앱의 Dock 아이콘을 화면의 인형으로 그릴 때 쓰는 값. tools/icon-maker.html과 같은 값이다. */
+export const ICON = Object.freeze({
+  base: 1024,         // 아래 숫자의 기준 크기
+  size: 512,          // 그리는 크기
+  tileRadius: 0.225,  // 모서리가 둥근 정사각형: 반지름 / 한 변
+  macTile: 824,       // 맥 틀: 가운데 사각형의 한 변
+  macRadius: 185.4,   // 맥 틀: 모서리 반지름
+  macShadowBlur: 22,
+  macShadowDrop: 11,
+});
+
+/* ───────── 설치한 Claude 앱의 창을 처음 놓는 자리 ───────── */
+export const PLACEMENT = Object.freeze({ anchor: 'top_right', margin: 28 });
