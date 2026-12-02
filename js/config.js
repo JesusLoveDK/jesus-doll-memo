@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-02.2',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-02.3',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -133,12 +133,12 @@ export const KEYS = Object.freeze({
    form이 비어 있으면 설정 창에 '의견 보내기'가 보이지 않는다.
    Claude 아티팩트판은 다른 주소로 보낼 수 없어, 이 폼을 새 창으로 여는 링크를 보인다. */
 export const VOC = Object.freeze({
-  form: '',
+  form: 'https://docs.google.com/forms/d/e/1FAIpQLSeCPhebckWHEe3P0kqy0gjj-kyc77VEfxjaeTQUCuZPienj0w/viewform',
   fields: Object.freeze({
-    kind: '',     // 종류(불편해요, 바라는 점, 좋아요)
-    text: '',     // 내용
-    contact: '',  // 연락처(적지 않아도 된다)
-    info: '',     // 기기와 판 정보. 사용자가 끄면 비워서 보낸다
+    kind: 'entry.1877244203',     // 종류(불편해요, 바라는 점, 좋아요)
+    text: 'entry.1871823661',     // 내용
+    contact: 'entry.993277434',   // 연락처(적지 않아도 된다)
+    info: 'entry.1937475330',     // 기기와 판 정보. 사용자가 끄면 비워서 보낸다
   }),
 });
 

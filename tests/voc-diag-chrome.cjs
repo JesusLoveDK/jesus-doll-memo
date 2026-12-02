@@ -14,8 +14,9 @@ const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdTESTtestTESTtestTESTtes
 const FIELDS = { kind: 'entry.111', text: 'entry.222', contact: 'entry.333', info: 'entry.444' };
 const fake = (src) => src
   .replace(/form: '[^']*',/, `form: '${FORM}',`)
-  .replace(/kind: '',/, `kind: '${FIELDS.kind}',`).replace(/text: '',/, `text: '${FIELDS.text}',`)
-  .replace(/contact: '',/, `contact: '${FIELDS.contact}',`).replace(/info: '',/, `info: '${FIELDS.info}',`);
+  .replace(/kind: '[^']*',/, `kind: '${FIELDS.kind}',`).replace(/text: '[^']*',/, `text: '${FIELDS.text}',`)
+  .replace(/contact: '[^']*',/, `contact: '${FIELDS.contact}',`).replace(/info: '[^']*',/, `info: '${FIELDS.info}',`);
+const emptyForm = (src) => src.replace(/form: '[^']*',/, "form: '',");  // 폼을 정하지 않은 저장소처럼
 
 const problems = [];
 const check = (name, ok, detail = '') => { if (!ok) problems.push(name + ' ' + detail); console.log(`${ok ? '통과' : '어긋남'}  ${name}${detail ? '  ' + detail : ''}`); };
@@ -33,8 +34,21 @@ async function open(base, opts = {}) {
 }
 
 (async () => {
-  // 1. 지금 저장소 그대로(폼이 비어 있음): 의견 칸이 없어야 하고, 판 번호와 진단 정보 창은 있어야 한다
-  const plain = await serve(8127);
+  // 0. 저장소의 js/config.js에 적힌 폼 주소와 칸 번호가 앱이 받는 모양인지(앱의 vocReady와 같은 규칙)
+  {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'config.js'), 'utf8');
+    const block = (src.match(/export const VOC = Object\.freeze\(\{[\s\S]*?\n\}\);/) || [''])[0];
+    const val = (k) => ((block.match(new RegExp(`\\b${k}: '([^']*)'`)) || [])[1] || '');
+    const form = val('form');
+    const ids = ['kind', 'text', 'contact', 'info'].map(val);
+    if (form) {
+      check('저장소의 폼 주소 모양', /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(form), form);
+      check('저장소의 칸 번호 모양', ids.every((x) => /^entry\.\d+$/.test(x)) && new Set(ids).size === 4, ids.join(','));
+    } else console.log('참고  저장소에 폼이 아직 없다(설정 창에 의견 칸이 보이지 않는다)');
+  }
+
+  // 1. 폼을 비워 내어 줌: 의견 칸이 없어야 하고, 판 번호와 진단 정보 창은 있어야 한다
+  const plain = await serve(8127, undefined, { 'js/config.js': emptyForm });
   {
     const { ctx, page } = await open(plain.url);
     await page.click('#set-btn'); await page.waitForTimeout(200);
