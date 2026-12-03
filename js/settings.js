@@ -112,6 +112,12 @@ function buildSettings() {
   // 의견 보내기(구글 폼이 정해져 있을 때만)
   if (vocReady()) f.append(buildVoc());
 
+  // 인형 이야기: 인형을 세 번 누르는 것을 모르는 사람도 여기서 열 수 있다(story.js)
+  if (FEATURES.story) {
+    f.append(h('section', null, h('h3', { text: TEXT.settings.story }), h('p', { text: TEXT.settings.storyHint }),
+      h('button', { type: 'button', class: 'btn2 wide', 'data-act': 'story', text: TEXT.settings.storyOpen })));
+  }
+
   // 판 번호. 빠르게 다섯 번 누르면 진단 정보 창이 열린다(main.js의 'ver')
   f.append(h('p', { class: 'ver-line' }, FEATURES.diag
     ? h('button', { type: 'button', class: 'ver', 'data-act': 'ver', 'aria-label': TEXT.diag.versionLabel(APP.version), text: TEXT.diag.version(APP.version) })

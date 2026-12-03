@@ -27,6 +27,7 @@ function setArt(svg, cls, src, flag) {
 export function applyArt() {
   setArt(dollSvg, 'doll-custom', artFor(IMAGES.doll, prefs.theme), 'custom-doll');
   setArt(lambSvg, 'lamb-custom sticker', artFor(IMAGES.lamb, prefs.theme), '');
+  const myLamb = lambSvg.parentNode.querySelector('img.lamb-custom'); if (myLamb) myLamb.dataset.act = 'lamb';  // 내 그림도 누르면 한마디를 건넨다(js/story.js)
   desk.classList.toggle('no-lamb', !FEATURES.lamb);
   desk.classList.toggle('no-cross', !FEATURES.cross);
 }
@@ -41,7 +42,7 @@ export function showVerse() {
   const day = Math.floor(parseKey(todayKey()).getTime() / 864e5);
   const v = list[(day + verseTurn) % list.length];
   verseTurn += 1;
-  showToast(TEXT.cross.line(v.text, v.ref), null, TIMING.verse);
+  showToast(TEXT.cross.line(v.text, v.ref, v.own), null, TIMING.verse);
 }
 
 /* ───────── 아이콘 그리기 ─────────

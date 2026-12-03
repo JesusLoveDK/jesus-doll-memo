@@ -32,6 +32,7 @@ export const ui = {
   memoTypedAt: 0,                  // 메모를 마지막으로 친 시각
   pop: null,                       // 열려 있는 작은 창(POP 값). 없으면 null
   reminder: false,                 // 지난 할 일 알림이 열려 있는지
+  story: false,                    // 인형 이야기 카드가 열려 있는지(story.js)
   remindChecked: '',               // 알림을 띄울지 확인을 마친 날(날짜 키)
   touched: false,                  // 연 뒤에 사용자가 한 번이라도 누르거나 쳤는지
 };

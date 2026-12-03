@@ -303,6 +303,20 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 .mini:hover { border-color: var(--ink-soft); }
 .remind-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
 .remind-foot .btn2 { height: var(--btn-h); font-size: 15px; }
+/* 인형 이야기 카드(js/story.js). 지난 할 일 알림과 같은 틀(.remind)을 쓰고 그 위에 뜬다. 글이 길면 가운데만 굴린다 */
+.story { z-index: 6; }
+.story-body { flex: 1 1 auto; min-height: 0; margin-top: 10px; overflow-y: auto; overscroll-behavior: contain; word-break: keep-all; }
+.story-body p { margin: 0 0 var(--story-gap); line-height: 1.6; text-wrap: pretty; }  /* 낱말 하나만 다음 줄로 넘어가지 않게 한다(지원하는 브라우저에서) */
+.story-mean { font-size: var(--text-small); color: var(--ink-soft); }
+.story-ref { white-space: nowrap; }
+.story-say { font-family: var(--font-display); font-size: var(--text); color: var(--ink); }
+.story-tip { padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); font-size: var(--text-small); color: var(--ink-soft-tint); }
+.story-credit { text-wrap: balance; padding-top: var(--story-gap); border-top: 1.5px dashed var(--line); font-size: var(--text-small); color: var(--ink); }
+.story-body .story-note { margin-bottom: 0; font-size: var(--text-note); color: var(--ink-soft); }
+.story-foot { grid-template-columns: 1fr; }
+.story-foot:has(a:not([hidden])) { grid-template-columns: 1fr 1fr; }
+.story-foot a.btn2 { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.lamb[data-act], .lamb-custom[data-act] { cursor: pointer; }
 
 /* ── 알림 띠와 설정 창 ── */
 .toast {

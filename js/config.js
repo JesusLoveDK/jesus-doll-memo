@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-03.4',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-03.5',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -16,6 +16,7 @@ export const FEATURES = Object.freeze({
   krDays: true,      // 달력에 한국의 공휴일(빨간 날)과 명절을 표시한다. 목록은 아래 KR_DAYS
   reminder: true,    // 날짜가 지난 미완료 할 일을 다음 날 처음 열 때 알린다. 끄면 '오늘로 가져오기' 버튼만 남고 설정 창의 '지난 할 일'도 사라진다
   cheer: true,       // 하루 할 일을 모두 마치면 인형이 뛰고 하트가 뜬다
+  story: true,       // 인형을 누르면 한마디를 건네고, 연달아 세 번 누르면 인형 이야기 카드가 열린다. 어린 양을 누르면 선한 목자의 한마디가 뜬다(js/story.js)
   doneLast: true,    // 할 일 목록을 '아직 하지 않음 → 보류 → 완료' 묶음으로 보인다. 끄면 순서 값 그대로 섞어 보인다
   reorder: true,     // 할 일을 꾹 눌러 끌거나 Alt+↑↓로 순서를 바꾼다. 위의 묶음 안에서만 움직인다
   backup: true,      // 설정 창에 백업 저장과 불러오기를 둔다(사이트판)
@@ -91,6 +92,7 @@ export const TIMING = Object.freeze({
   toast: 5200,          // 알림 띠(되돌리기)가 떠 있는 시간
   verse: 8000,          // 십자가를 눌러 띄운 말씀이 떠 있는 시간
   cheer: 1600,          // 모두 마쳤을 때 인형이 뛰는 시간
+  dollTap: 420,         // 인형을 연달아 누른 것으로 치는 간격. 이 시간 안에 다시 누르지 않으면 한마디를 건넨다
   doneSink: 450,        // 완료를 누른 뒤 그 줄이 아래 묶음으로 내려가기 시작할 때까지. 도장이 찍히는 것을 본 뒤에 움직인다
   closeWait: 400,       // 윤곽만 보이는 창의 닫기(×)를 누른 뒤 이 시간이 지나도 창이 그대로면 창을 내린다
   sinkGuard: 1500,      // 내려가는 움직임이 끝났다는 신호가 오지 않아도 이 시간 뒤에는 줄의 떠오른 모습을 걷는다. css/tokens.css의 --sink-move보다 길어야 한다
@@ -166,6 +168,11 @@ export const VOC = Object.freeze({
      fromEaster: 날수      부활절에서 며칠 뒤(앞이면 음수)
      advent: true          성탄절 전 네 번째 주일(대림절 첫째 주일)
      month: 달, day: 날    해마다 같은 날 */
+/* ───────── 인형 이야기 ─────────
+   taps  인형을 연달아 몇 번 누르면 이야기 카드가 열리는지. 사흘 만의 부활을 따라 3이다.
+   link  카드의 '키링 보러 가기'가 여는 주소. 비워 두면 버튼이 보이지 않는다. 누를 때만 열리고 앱이 따로 보내는 것은 없다 */
+export const STORY = Object.freeze({ taps: 3, link: '' });
+
 export const CHURCH_DAYS = Object.freeze([
   { name: '사순절 시작', fromEaster: -46 },
   { name: '종려주일', fromEaster: -7 },

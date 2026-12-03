@@ -18,6 +18,8 @@ export const el = {
   memo: $('memo-text'), memoState: $('memo-state'),
   // 지난 할 일 알림
   remind: $('remind'), remindTitle: $('remind-title'), remindList: $('remind-list'),
+  // 인형 이야기 카드
+  story: $('story'), storyLink: $('story-link'),
   // 알림 띠, 설정 창, 위쪽 버튼, 인형
   toast: $('toast'), toastText: $('toast-text'), toastAct: $('toast-act'),
   pop: $('pop'), pinBtn: $('pin-btn'), pinLabel: $('pin-label'), setBtn: $('set-btn'), hideBtn: $('hide-btn'), closeBtn: $('close-btn'), dollWrap: $('doll-wrap'),

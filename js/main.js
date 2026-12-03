@@ -24,6 +24,7 @@ import { openPop, closePop, togglePop, refreshSettings, exportBackup, pickBackup
 import { pickVocKind, sendVoc, flushVoc } from './voc.js';
 import { diagLine, copyDiag, checkUpdate, tapVersion } from './diag.js';
 import { applyArt, drawIcon, showVerse } from './art.js';
+import { tapDoll, tapLamb, openStory, closeStory } from './story.js';
 import { render, setTab, gotoDay, shiftMonth, setTheme, tick } from './nav.js';
 import { onKey } from './keys.js';
 import { initReorder } from './reorder.js';
@@ -93,10 +94,11 @@ app.addEventListener('click', (e) => {
     case 'diag-update': checkUpdate(); break;
     // 위쪽 그림의 십자가를 누르면 말씀 한 줄이 뜬다
     case 'cross': showVerse(); break;
-    // 인형을 누르면 한 번 뛴다
-    case 'doll':
-      el.dollWrap.classList.remove('bounce'); void el.dollWrap.offsetWidth; el.dollWrap.classList.add('bounce');
-      break;
+    // 인형을 누르면 뛰면서 한마디를 건네고, 연달아 세 번 누르면 인형 이야기가 열린다. 어린 양도 한마디를 건넨다(story.js)
+    case 'doll': tapDoll(); break;
+    case 'lamb': tapLamb(); break;
+    case 'story': closePop(true); openStory(); break;  // 설정 창의 '이야기 보기'. 카드를 닫으면 설정 버튼으로 돌아온다
+    case 'story-close': closeStory(true); break;
   }
 });
 

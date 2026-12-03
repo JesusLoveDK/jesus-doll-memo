@@ -9,6 +9,7 @@ import { hideToast, toastOpen } from './toast.js';
 import { renderTodo } from './todo.js';
 import { focusSelectedCell } from './calendar.js';
 import { closeReminder } from './reminder.js';
+import { closeStory } from './story.js';
 import { closePop } from './settings.js';
 import { setTab, gotoDay } from './nav.js';
 import { moveByKey, cancelDrag } from './reorder.js';
@@ -22,6 +23,7 @@ export function onKey(e) {
     if (ui.dragging) { cancelDrag(); e.preventDefault(); }
     else if (ui.pop) { closePop(true); e.preventDefault(); }
     else if (toastOpen()) hideToast();
+    else if (ui.story) { closeStory(true); e.preventDefault(); }
     else if (ui.reminder) { closeReminder(true); e.preventDefault(); }
     else if (tag === 'INPUT' || tag === 'TEXTAREA') t.blur();
     return;

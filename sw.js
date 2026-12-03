@@ -14,7 +14,7 @@ const APP_FILES = [
   './css/tokens.css', './css/app.css',
   './js/main.js', './js/config.js', './js/text.js', './js/hub.js', './js/dom.js', './js/storage.js', './js/device.js', './js/claude.js',
   './js/dates.js', './js/store.js', './js/persist.js', './js/sync.js', './js/state.js', './js/toast.js',
-  './js/todo.js', './js/calendar.js', './js/memo.js', './js/reminder.js', './js/settings.js', './js/art.js',
+  './js/todo.js', './js/calendar.js', './js/memo.js', './js/reminder.js', './js/settings.js', './js/art.js', './js/story.js',
   './js/nav.js', './js/keys.js', './js/reorder.js', './js/pin.js', './js/update.js', './js/voc.js', './js/diag.js',
   './manifest.webmanifest', './manifest.mac.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/small-16.png', './icons/small-32.png',

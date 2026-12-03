@@ -134,6 +134,7 @@ function cheerIfAllDone() {  // 남은 할 일이 없으면 인형이 뛰고 하
   if (!FEATURES.cheer || !items.length || countState(items, ITEM_STATE.DONE) === 0 || countState(items, ITEM_STATE.TODO) > 0) return;
   app.classList.remove('cheering'); void app.offsetWidth; app.classList.add('cheering');
   clearTimeout(cheerTimer); cheerTimer = setTimeout(() => app.classList.remove('cheering'), TIMING.cheer);
+  showToast(TEXT.todo.allDone);
 }
 
 /* ───────── 지우기 ───────── */

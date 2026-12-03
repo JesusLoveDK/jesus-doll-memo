@@ -19,7 +19,7 @@ import { showToast } from './toast.js';
 
 /* ───────── 열고 닫기 ───────── */
 // 알림이 덮고 있는 동안 아래의 탭과 목록은 누를 수 없게 한다
-function setBehind(inert) { for (const n of [el.tabList, ...Object.values(el.panels)]) n.inert = inert; }
+export function setBehind(inert) { for (const n of [el.tabList, ...Object.values(el.panels)]) n.inert = inert; }
 
 export function openReminder() {
   if (ui.reminder) return;
@@ -38,7 +38,7 @@ export function closeReminder(refocus) {
 // 시작할 때, 날짜가 바뀔 때, 계정의 내용을 처음 받았을 때 부른다. 지난 할 일이 있고 오늘 아직 알리지 않았으면 연다
 export function maybeRemind() {
   if (!FEATURES.reminder || !prefs.autoRemind || ui.reminder || ui.remindChecked === ui.today) return;
-  if (ui.editing || ui.pop || isTyping()) return;  // 쓰는 중에는 끼어들지 않는다. 다음 확인 때 다시 본다
+  if (ui.editing || ui.pop || ui.story || isTyping()) return;  // 쓰는 중이거나 다른 것을 보는 중에는 끼어들지 않는다. 다음 확인 때 다시 본다
   ui.remindChecked = ui.today;
   if (prefs.remindedOn !== ui.today && overdueItems(ui.today).length) openReminder();
 }

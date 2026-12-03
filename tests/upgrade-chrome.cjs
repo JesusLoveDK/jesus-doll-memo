@@ -59,10 +59,16 @@ const OLD = process.argv[2] || 'origin/main';
   check('서비스 워커', after.swScript === 'sw.js', String(after.swScript));
   // 새 sw.js의 APP_FILES가 모두 받아 둔 상자에 있는지(새로 더한 파일도 인터넷 없이 열려야 한다)
   const listed = [...fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/APP_FILES = \[([\s\S]*?)\]/)[1].matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
-  const missing = await page.evaluate(async (files) => {
-    const c = await caches.open('jdm-v3'), have = new Set((await c.keys()).map((r) => new URL(r.url).pathname.replace(/^\/jesus-doll-memo\//, '')));
-    return files.filter((f) => !have.has(f));
-  }, listed);
+  // 새로 더한 파일은 예전 서비스 워커의 '견주어 바꾸기'에 들어 있지 않다. 새로 고친 화면이 처음 부를 때와 새 sw.js가 설치될 때 받아 둔다.
+  // 그래서 화면이 바뀐 직후에는 아직 없을 수 있다. 몇 초 안에 채워지는지 본다
+  let missing = listed;
+  for (let i = 0; i < 20 && missing.length; i++) {
+    missing = await page.evaluate(async (files) => {
+      const c = await caches.open('jdm-v3'), have = new Set((await c.keys()).map((r) => new URL(r.url).pathname.replace(/^\/jesus-doll-memo\//, '')));
+      return files.filter((f) => !have.has(f));
+    }, listed);
+    if (missing.length) await page.waitForTimeout(500);
+  }
   check('APP_FILES를 모두 받아 둠', missing.length === 0, missing.length ? '없음: ' + missing.join(', ') : `${listed.length}개`);
   console.log(`예전 판(${OLD})에서 상자 ${JSON.stringify(before.caches)}, 할 일 ${before.rows.length}개 → 새 판 화면 길이 ${served}`);
   await ctx.close(); await server.close();

@@ -106,7 +106,7 @@ for name, p in PROFILES.items():
           // 완료: 떠올라 내려간다
           [...document.querySelectorAll('#todo-list .row')].find((r) => r.textContent.includes('세 번째')).querySelector('[data-act=toggle]').click();
           let lifted = false; for (let i = 0; i < 40 && !lifted; i++) { await wait(25); lifted = !!document.querySelector('#todo-list .row.sinking'); }
-          out.lifted = lifted; await wait(1500);
+          out.lifted = lifted; await wait(2600);  // 내려가는 시간과 옅은 색이 가시는 시간에, 끝났다는 신호가 늦을 때의 여유(TIMING.sinkGuard)까지
           out.settled = !document.querySelector('#todo-list .sinking, #todo-list .moving, #todo-list .landed'); out.afterSink = rows();
           // 고치기, 지우고 되돌리기
           const row = () => [...document.querySelectorAll('#todo-list .row')].find((r) => r.textContent.includes('두 번째'));
