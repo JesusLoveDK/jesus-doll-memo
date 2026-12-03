@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-02.5',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-02.6',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -14,7 +14,7 @@ export const FEATURES = Object.freeze({
   lamb: true,        // 어린 양을 보인다
   churchDays: true,  // 달력에 교회 절기를 표시한다
   krDays: true,      // 달력에 한국의 공휴일(빨간 날)과 명절을 표시한다. 목록은 아래 KR_DAYS
-  reminder: true,    // 날짜가 지난 미완료 할 일을 다음 날 처음 열 때 알린다. 끄면 '오늘로 가져오기' 버튼만 남는다
+  reminder: true,    // 날짜가 지난 미완료 할 일을 다음 날 처음 열 때 알린다. 끄면 '오늘로 가져오기' 버튼만 남고 설정 창의 '지난 할 일'도 사라진다
   cheer: true,       // 하루 할 일을 모두 마치면 인형이 뛰고 하트가 뜬다
   backup: true,      // 설정 창에 백업 저장과 불러오기를 둔다(사이트판)
   install: true,     // 설정 창에 설치 버튼과 홈 화면 안내를 둔다(사이트판)
@@ -116,7 +116,7 @@ export const TIMING = Object.freeze({
    브라우저 저장소(localStorage)에 쓰는 이름. 바꾸면 저장된 내용을 찾지 못하므로 바꾸지 않는다. */
 export const KEYS = Object.freeze({
   data: 'jdm:data:v1:',     // 할 일과 메모. 뒤에 저장 이름(local 또는 계정 id)이 붙는다
-  ui: 'jdm:ui:v1',          // 테마, 열린 탭, 고정 여부, 지난 할 일 알림을 본 날
+  ui: 'jdm:ui:v1',          // 테마, 열린 탭, 고정 여부, 지난 할 일 알림을 본 날과 스스로 띄울지
   namespace: 'jdm:ns',      // 지금 쓰는 저장 이름
   keep: 'jdm:keep',         // 브라우저에 오래 보관을 청했다는 표시
   sized: 'jdm:sized',       // 설치한 앱의 창 크기를 한 번 맞췄다는 표시

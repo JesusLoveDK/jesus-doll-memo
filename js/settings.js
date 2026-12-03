@@ -10,7 +10,7 @@ import { DAY_RE } from './dates.js';
 import { store, mergeIntoDay, takeNewerMemo } from './store.js';
 import { saveLocal } from './persist.js';
 import { sync } from './sync.js';
-import { prefs, ui, env } from './state.js';
+import { prefs, savePrefs, ui, env } from './state.js';
 import { showToast } from './toast.js';
 import { buildVoc, vocReady } from './voc.js';
 import { buildDiag } from './diag.js';
@@ -36,6 +36,11 @@ export function togglePop(kind) { if (ui.pop === kind) closePop(); else openPop(
 // 열려 있는 설정 창을 새 상태로 다시 만든다(설치할 수 있게 됐을 때)
 export function refreshSettings() { if (ui.pop === POP.SETTINGS) openPop(POP.SETTINGS); }
 // 테마를 바꾼 뒤 설정 창의 고른 표시를 맞춘다
+// 지난 할 일 알림을 스스로 띄울지. 저장하고 두 버튼의 표시만 바꾼다(창을 다시 그리면 누른 버튼의 포커스를 잃는다)
+export function setAutoRemind(on) {
+  prefs.autoRemind = on; savePrefs();
+  for (const b of el.pop.querySelectorAll('[data-act="remind-auto"]')) b.setAttribute('aria-checked', String((b.dataset.on === '1') === on));
+}
 export function markTheme(id) {
   for (const b of el.pop.querySelectorAll('.theme-opt')) b.setAttribute('aria-checked', String(b.dataset.themeId === id));
 }
@@ -57,6 +62,16 @@ function buildSettings() {
       h('span', { class: 'swatch ' + id }), h('span', { text: name })));
   }
   f.append(h('section', null, h('h3', { text: TEXT.settings.theme }), group));
+
+  // 지난 할 일: 다음 날 처음 열 때 스스로 띄울지, 그리고 지금 보기
+  if (FEATURES.reminder) {
+    const auto = h('div', { class: 'pair', role: 'radiogroup', 'aria-label': TEXT.settings.remindAuto });
+    for (const [on, label] of [[true, TEXT.settings.remindOn], [false, TEXT.settings.remindOff]]) {
+      auto.append(h('button', { type: 'button', class: 'choice', role: 'radio', 'aria-checked': String(prefs.autoRemind === on), 'data-act': 'remind-auto', 'data-on': on ? '1' : '0', text: label }));
+    }
+    f.append(h('section', null, h('h3', { text: TEXT.settings.remind }), h('p', { text: TEXT.settings.remindHint }), auto,
+      h('button', { type: 'button', class: 'btn2 wide', 'data-act': 'remind-open', text: TEXT.settings.remindOpen })));
+  }
 
   // 저장: 어디에 저장되는지, 그리고 사이트판이면 백업
   const save = h('section', null, h('h3', { text: TEXT.settings.save }), h('p', { id: 'sync-text', text: syncText() }));

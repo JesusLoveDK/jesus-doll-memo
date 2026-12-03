@@ -102,6 +102,7 @@
 | 처음 뜨는 테마 | `js/config.js` | `FIRST_THEME` | `'auto'`, `'meadow'`, `'snow'`, `'xmas'` |
 | 인형·어린 양을 내 그림으로 | `images/`, `js/config.js` | `IMAGES` | 그림을 올리고 경로를 적습니다 |
 | 지난 할 일을 며칠 전 것까지 살필지 | `js/config.js` | `overdueDays` | 날수를 바꿉니다 |
+| 지난 할 일 알림이 스스로 뜨는지 | 앱의 설정 창 | '지난 할 일'의 켜 두기·꺼 두기 | 기기마다 따로 정하고 그 기기의 `jdm:ui:v1`에 저장됩니다(`autoRemind`). 꺼 두어도 할 일 탭의 '살펴보기'와 설정 창의 '지난 할 일 보기'로 엽니다. 기능 전체를 없애려면 `FEATURES.reminder` |
 | 교회 절기 | `js/config.js` | `CHURCH_DAYS` | 한 줄이 절기 하나입니다. 줄을 더하거나 뺍니다 |
 | 공휴일과 명절 | `js/config.js` | `KR_DAYS` | 한 줄이 날 하나입니다. `off: true`면 빨간 날, 없으면 이름만 보입니다. 공휴일법이 바뀌면 여기를 고칩니다 |
 | 선거일, 임시공휴일 | `js/config.js` | `KR_EXTRA_DAYS` | 정해질 때마다 `'2026-06-03': '지방선거일',`처럼 한 줄을 더합니다 |

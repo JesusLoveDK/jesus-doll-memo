@@ -19,8 +19,8 @@ import { runToastAction } from './toast.js';
 import { renderTodo, addFromInput, toggleRow, unholdRow, deleteRow, startEdit } from './todo.js';
 import { renderCal, focusSelectedCell } from './calendar.js';
 import { onMemoInput } from './memo.js';
-import { openReminder, closeReminder, maybeRemind, remindDone, remindToday, remindHold, carryAllToToday } from './reminder.js';
-import { openPop, closePop, togglePop, refreshSettings, exportBackup, pickBackupFile } from './settings.js';
+import { openReminder, openReminderNow, closeReminder, maybeRemind, remindDone, remindToday, remindHold, carryAllToToday } from './reminder.js';
+import { openPop, closePop, togglePop, refreshSettings, exportBackup, pickBackupFile, setAutoRemind } from './settings.js';
 import { pickVocKind, sendVoc, flushVoc } from './voc.js';
 import { diagLine, copyDiag, checkUpdate, tapVersion } from './diag.js';
 import { applyArt, drawIcon, showVerse } from './art.js';
@@ -70,6 +70,8 @@ app.addEventListener('click', (e) => {
     case 'toast-act': runToastAction(); break;
     case 'settings': togglePop(POP.SETTINGS); break;
     case 'theme': setTheme(t.dataset.themeId); break;
+    case 'remind-auto': setAutoRemind(t.dataset.on === '1'); break;
+    case 'remind-open': closePop(); openReminderNow(() => setTab(TAB.TODO)); break;
     case 'backup-save': exportBackup(); break;
     case 'backup-load': pickBackupFile(); break;
     case 'pwa-install': {  // 크롬·엣지의 설치 창을 띄운다

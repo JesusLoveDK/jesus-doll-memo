@@ -5,7 +5,8 @@
 //   오늘로  그 날에서 지우고 같은 글로 오늘에 새로 넣는다
 //   보류    보류(ITEM_STATE.HOLD)로 바꾼다. 그 날의 목록에는 남고, 알림에는 다시 나오지 않는다
 //
-// 스스로 뜨는 것은 하루에 한 번이다(prefs.remindedOn). 그 뒤에는 할 일 탭의 '지난 할 일 N개 살펴보기'로 연다.
+// 스스로 뜨는 것은 하루에 한 번이다(prefs.remindedOn). 그 뒤에는 할 일 탭의 '지난 할 일 N개 살펴보기'나 설정 창의 '지난 할 일 보기'로 연다.
+// 설정 창에서 '꺼 두기'를 고르면(prefs.autoRemind) 스스로 뜨지 않고, 두 버튼으로만 연다.
 
 import { FEATURES, ITEM_STATE } from './config.js';
 import { TEXT } from './text.js';
@@ -36,10 +37,17 @@ export function closeReminder(refocus) {
 }
 // 시작할 때, 날짜가 바뀔 때, 계정의 내용을 처음 받았을 때 부른다. 지난 할 일이 있고 오늘 아직 알리지 않았으면 연다
 export function maybeRemind() {
-  if (!FEATURES.reminder || ui.reminder || ui.remindChecked === ui.today) return;
+  if (!FEATURES.reminder || !prefs.autoRemind || ui.reminder || ui.remindChecked === ui.today) return;
   if (ui.editing || ui.pop || isTyping()) return;  // 쓰는 중에는 끼어들지 않는다. 다음 확인 때 다시 본다
   ui.remindChecked = ui.today;
   if (prefs.remindedOn !== ui.today && overdueItems(ui.today).length) openReminder();
+}
+
+// 설정 창의 '지난 할 일 보기'. 지난 할 일이 있으면 before(할 일 탭으로 가기)를 부른 뒤 연다. 없으면 알림 띠로 알린다
+export function openReminderNow(before) {
+  if (!overdueItems(ui.today).length) { showToast(TEXT.remind.none); return; }
+  if (before) before();
+  openReminder();
 }
 
 /* ───────── 그리기 ───────── */

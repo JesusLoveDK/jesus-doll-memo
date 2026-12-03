@@ -13,8 +13,10 @@ export const prefs = Object.assign({
   tab: TAB.TODO,    // 마지막에 보던 탭
   pin: false,       // 설치한 Claude 앱에서 고정을 켜 두었는지
   remindedOn: '',   // 지난 할 일 알림을 마지막으로 띄운 날(날짜 키). 하루에 한 번만 스스로 띄우려고 적는다
+  autoRemind: true, // 지난 할 일 알림을 다음 날 처음 열 때 스스로 띄울지. 설정 창의 '지난 할 일'에서 켜고 끈다
 }, LS.json(KEYS.ui) || {});
 if (!isTheme(prefs.theme)) prefs.theme = isTheme(FIRST_THEME) ? FIRST_THEME : seasonTheme();
+prefs.autoRemind = prefs.autoRemind !== false;  // 2026-12-02.5까지의 설정에는 이 항목이 없다. 없으면 켜 둔 것으로 본다
 export const savePrefs = () => LS.set(KEYS.ui, JSON.stringify(prefs));
 
 // ui: 지금 화면의 상태. 저장하지 않는다

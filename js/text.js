@@ -54,11 +54,18 @@ export const TEXT = Object.freeze({
     markedDone: '완료로 표시했어요',
     movedToday: '오늘로 가져왔어요',
     held: '보류해 두었어요',
+    none: '지난 할 일이 없어요',   // 설정 창의 '지난 할 일 보기'를 눌렀는데 남은 것이 없을 때
   },
 
   settings: {
     title: '설정',
     theme: '테마',
+    remind: '지난 할 일',
+    remindHint: '못 한 일을 다음 날 처음 열 때 한 장에 모아 보여 줘요.',
+    remindAuto: '열 때 스스로 보여 주기',
+    remindOn: '켜 두기',
+    remindOff: '꺼 두기',
+    remindOpen: '지난 할 일 보기',
     save: '저장',
     backupSave: '백업 저장',
     backupLoad: '백업 불러오기',
