@@ -42,6 +42,7 @@ export function renderCal() {
   }
   while (cells.length % 7) cells.push(h('span', { class: 'cell blank', 'aria-hidden': 'true' }));
   el.calGrid.replaceChildren(...cells);
+  el.calGrid.style.setProperty('--cal-rows', String(cells.length / 7));  // 이 달의 줄 수(4~6). css/app.css가 달력이 줄어들 수 있는 가장 낮은 높이를 여기서 셈한다
   if (!el.calGrid.querySelector('[tabindex="0"]')) { const first = el.calGrid.querySelector('button'); if (first) first.tabIndex = 0; }
   if (hadFocus) focusSelectedCell();
   renderSummary();

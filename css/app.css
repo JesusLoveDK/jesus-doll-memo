@@ -245,7 +245,9 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 .cal-week .sun, .cell.sun { color: var(--sun); }
 .cal-week .sat, .cell.sat { color: var(--sat); }
 .cell.off { color: var(--sun); }  /* 공휴일(빨간 날). 토요일이어도 빨갛게 */
-.cal-grid { flex: 1 1 auto; min-height: 0; margin-top: 4px; grid-auto-rows: minmax(26px, 44px); align-content: start; row-gap: 2px; }
+/* 달력 칸은 자리에 맞춰 --cell-min에서 --cell-max 사이로 늘고 준다. 그보다 낮은 화면(눕힌 휴대폰)에서는 더 줄이지 않고 달력 탭 안을 굴린다.
+   더 줄게 두면 칸이 달력 상자 밖으로 삐져나와 아래 요약 상자 밑에 깔리고 눌리지 않는다. 줄 수(--cal-rows)는 js/calendar.js가 달마다 적는다 */
+.cal-grid { flex: 1 1 auto; min-height: calc(var(--cal-rows, 6) * (var(--cell-min) + var(--cell-gap)) - var(--cell-gap)); margin-top: 4px; grid-auto-rows: minmax(var(--cell-min), var(--cell-max)); align-content: start; row-gap: var(--cell-gap); }
 #panel-cal { overflow-y: auto; }
 .cell {
   position: relative; display: grid; place-items: center; border-radius: 10px;
@@ -269,7 +271,7 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 .sum-day { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-family: var(--font-display); font-size: 14.5px; color: var(--ink); }
 .chip { padding: 1px 8px; border-radius: 9px; background: var(--paper); border: 1.2px dashed var(--accent); color: var(--accent); font-size: 12px; }
 .chip.off { border-color: var(--sun); color: var(--sun); }  /* 공휴일 이름 */
-.sum-info { margin: 3px 0 0; font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum-info { margin: 3px 0 0; font-size: 13px; color: var(--ink-soft-tint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── 메모지 ── */
 .memo-wrap { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); }
