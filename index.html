@@ -272,9 +272,12 @@ try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem(
       <button type="button" class="chip-btn" id="set-btn" data-act="settings" aria-haspopup="dialog" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-set"/></svg><span>설정</span>
       </button>
-      <!-- 윤곽만 보이는 창(설치한 Claude 앱에서 고정했을 때)에는 제목 표시줄이 없어서 창을 내리는 버튼을 여기에 둔다. js/pin.js가 그때만 보인다 -->
+      <!-- 윤곽만 보이는 창(설치한 Claude 앱에서 고정했을 때)에는 제목 표시줄이 없어서 창을 내리는 버튼과 닫는 버튼을 여기에 둔다. js/pin.js가 그때만 보인다 -->
       <button type="button" class="chip-btn icon" id="hide-btn" data-act="win-hide" aria-label="창 내리기" title="창 내리기" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-min"/></svg>
+      </button>
+      <button type="button" class="chip-btn icon" id="close-btn" data-act="win-close" aria-label="창 닫기" title="창 닫기" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
       </button>
     </div>
   </header>

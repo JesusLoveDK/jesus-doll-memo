@@ -12,6 +12,7 @@ import { LS } from './storage.js';
 import { isMac, inAppWindow } from './device.js';
 import { now } from './dates.js';
 import { use } from './claude.js';
+import { saveIfPending } from './persist.js';
 import { prefs, savePrefs, ui, env } from './state.js';
 import { showToast } from './toast.js';
 import { closePop, togglePop } from './settings.js';
@@ -112,7 +113,7 @@ async function applyPin(on) {
 // index.html의 머리에 있는 스크립트가 고정 여부(prefs.pin)로 미리 붙여 두기도 한다. 여기서 창의 실제 상태로 다시 맞춘다
 function syncShape() {
   document.documentElement.toggleAttribute('data-shape', env.shaped);
-  el.hideBtn.hidden = !env.shaped;  // 제목 표시줄이 없으니 창을 내리는 버튼을 보인다
+  el.hideBtn.hidden = el.closeBtn.hidden = !env.shaped;  // 제목 표시줄이 없으니 창을 내리는 버튼과 닫는 버튼을 보인다
   placeCrossGuard();
 }
 // 윤곽만 보이는 창에서는 위쪽 그림이 창을 끄는 자리다. 끄는 자리에서는 누르기가 페이지에 오지 않으므로 십자가 자리는 빼 두어야 하는데,
@@ -129,6 +130,14 @@ function placeCrossGuard() {
 // 창 내리기 버튼. 윈도우에서는 작업 표시줄로 내려가고, 맥에서는 숨는다(Dock의 아이콘을 누르면 다시 나온다)
 export function hideWindow() {
   if (env.desktop && env.desktop.window) env.desktop.window.hide().catch(() => {});
+}
+// 창 닫기 버튼. Claude의 창 기능에는 창을 닫는 부름이 없어서 웹의 window.close()로 닫는다(Electron은 창의 페이지가 부른 닫기를 받아 준다).
+// 페이지가 다른 틀 안에 들어 있으면 맨 바깥 창에도 청한다. 앱이 받아 주지 않아 TIMING.closeWait 뒤에도 창이 그대로면 창을 내린다.
+// 닫기 전에 기다리던 저장을 마친다
+export function closeWindow() {
+  saveIfPending();
+  try { window.close(); if (window.top !== window) window.top.close(); } catch { /* 닫기를 받아 주지 않는 곳 */ }
+  setTimeout(hideWindow, TIMING.closeWait);
 }
 // 시작할 때: Claude 데스크톱 앱의 창 기능이 있는지 보고, 있으면 아이콘·고정·창 위치를 맞춘다
 export async function initDesktop() {

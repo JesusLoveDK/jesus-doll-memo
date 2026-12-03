@@ -20,7 +20,7 @@ export const el = {
   remind: $('remind'), remindTitle: $('remind-title'), remindList: $('remind-list'),
   // 알림 띠, 설정 창, 위쪽 버튼, 인형
   toast: $('toast'), toastText: $('toast-text'), toastAct: $('toast-act'),
-  pop: $('pop'), pinBtn: $('pin-btn'), pinLabel: $('pin-label'), setBtn: $('set-btn'), hideBtn: $('hide-btn'), dollWrap: $('doll-wrap'),
+  pop: $('pop'), pinBtn: $('pin-btn'), pinLabel: $('pin-label'), setBtn: $('set-btn'), hideBtn: $('hide-btn'), closeBtn: $('close-btn'), dollWrap: $('doll-wrap'),
 };
 
 const SVGNS = 'http://www.w3.org/2000/svg';

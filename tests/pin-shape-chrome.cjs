@@ -16,6 +16,7 @@ const { serve } = require('./serve.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'jdm-pin-shape'));
+const CLOSE_WAIT = Number(fs.readFileSync(path.resolve(__dirname, '..', 'js', 'config.js'), 'utf8').match(/closeWait:\s*(\d+)/)[1]);  // 닫기를 누른 뒤 창 내리기로 바꾸기까지(TIMING.closeWait)
 fs.mkdirSync(OUT, { recursive: true });
 const W = 384, H = 676, RADIUS = 24;   // css/tokens.css의 --float-w, --float-h, --pad-radius
 const TITLE_BAR = 28;                  // 틀이 있는 창에서 제목 표시줄이 차지하는 높이(흉내)
@@ -140,7 +141,7 @@ function dragMap(points) {
   };
   const state = (page) => page.evaluate(() => ({
     shape: document.documentElement.hasAttribute('data-shape'), pressed: document.getElementById('pin-btn').getAttribute('aria-pressed'), label: document.getElementById('pin-label').textContent,
-    hide: !document.getElementById('hide-btn').hidden, body: getComputedStyle(document.body).backgroundColor, desk: getComputedStyle(document.getElementById('desk')).backgroundColor,
+    hide: !document.getElementById('hide-btn').hidden, close: !document.getElementById('close-btn').hidden, body: getComputedStyle(document.body).backgroundColor, desk: getComputedStyle(document.getElementById('desk')).backgroundColor,
     toast: document.getElementById('toast').hidden ? '' : document.getElementById('toast-text').textContent,
   }));
   // 바탕 없이 찍어, 둥근 사각형 밖에 칠해진 점과 안에 비어 있는 점을 센다
@@ -185,7 +186,7 @@ function dragMap(points) {
   await page.reload(); await boot(page);
   let f = await fit(page), s = await state(page);
   await page.screenshot({ path: `${OUT}/framed-wide.png` });
-  check('처음에는 보통 창', !s.shape && s.pressed === 'false' && !s.hide && s.body !== 'rgba(0, 0, 0, 0)', JSON.stringify(s));
+  check('처음에는 보통 창', !s.shape && s.pressed === 'false' && !s.hide && !s.close && s.body !== 'rgba(0, 0, 0, 0)', JSON.stringify(s));
   check('열 때 창 옵션을 건드리지 않는다', f.log.filter((l) => l[0] === 'setOptions').length === 0);
 
   /* ── 2. 고정: 윤곽만 보이는 창 ── */
@@ -195,7 +196,7 @@ function dragMap(points) {
   check('고정하면 윤곽 창 옵션을 한 번 보낸다', calls.length === 1 && sorted(calls[0][1]) === sorted(SHAPE), JSON.stringify(calls.map((c) => c[1])));
   check('가짜 앱이 옵션을 받아들였다(설명서의 규칙)', sorted(f.applied) === sorted(SHAPE) && f.perm === 'granted');
   check('창이 한 번 다시 만들어졌다', f.loads === 3, 'loads ' + f.loads);
-  check('다시 열린 뒤 윤곽 창으로 그린다', s.shape && s.pressed === 'true' && s.label === '고정 켜짐' && s.hide, JSON.stringify(s));
+  check('다시 열린 뒤 윤곽 창으로 그린다', s.shape && s.pressed === 'true' && s.label === '고정 켜짐' && s.hide && s.close, JSON.stringify(s));
   check('바탕을 칠하지 않는다', s.body === 'rgba(0, 0, 0, 0)' && s.desk === 'rgba(0, 0, 0, 0)', `${s.body} ${s.desk}`);
   check('끄는 법을 알려 준다', s.toast === '위쪽 그림을 끌면 창이 움직여요', s.toast);
   check('창의 실제 상태를 알기 전부터 표시가 붙어 있다', f.shapeAtUse[2] === true && f.shapeAtUse[1] === false, JSON.stringify(f.shapeAtUse));
@@ -238,7 +239,7 @@ function dragMap(points) {
   check('버튼, 인형, 겹쳐 뜨는 것은 끄는 자리에서 뺀다', ['ctrls', 'doll', 'pop', 'remind', 'toast', 'guard'].every((k) => regions[k] === 'no-drag'), JSON.stringify(regions));
   // 끄는 자리를 계산해, 끌려야 할 곳과 눌려야 할 곳을 본다. 인형과 손 그림의 상자는 종이의 할 일 탭 위까지 내려와 겹친다
   const spots = await page.evaluate(() => { const b = document.getElementById('tab-todo').getBoundingClientRect(), d = document.getElementById('doll-wrap').getBoundingClientRect(), c = document.querySelector('.cross-guard').getBoundingClientRect();
-    return { sky: [215, 50], skyLeft: [30, 14], pin: '#pin-btn', set: '#set-btn', hide: '#hide-btn', doll: '#doll-wrap', dollFeet: [d.left + d.width / 2, d.bottom - 4], cross: [c.left + c.width / 2, c.top + c.height / 2],
+    return { sky: [215, 50], skyLeft: [30, 14], pin: '#pin-btn', set: '#set-btn', hide: '#hide-btn', close: '#close-btn', doll: '#doll-wrap', dollFeet: [d.left + d.width / 2, d.bottom - 4], cross: [c.left + c.width / 2, c.top + c.height / 2],
       tabCorner: [b.left + 8, b.top + 5], tabCal: '#tab-cal', row: '#todo-list .row .chk', input: '#todo-input', title: '#todo-title' }; });
   const dragAt = await page.evaluate(dragMap, spots);
   check('하늘을 끌면 창이 움직인다(끄는 자리 계산)', dragAt.sky && dragAt.skyLeft, JSON.stringify(dragAt));
@@ -265,7 +266,15 @@ function dragMap(points) {
   await page.click('#hide-btn'); await page.waitForTimeout(150);
   f = await fake(page);
   check('창 내리기 버튼이 창을 내린다', f.log.filter((l) => l[0] === 'hide').length === 1);
-  check('버튼 세 개가 인형, 어린 양과 겹치지 않는다', await page.evaluate(() => {
+  // 창 닫기 버튼: 웹의 window.close()를 부르고, 그래도 창이 남아 있으면(여기서는 닫기를 가로챘다) 잠시 뒤 창을 내린다
+  await page.evaluate(() => { window.__closeAsked = 0; window.close = () => { window.__closeAsked += 1; }; });
+  await page.click('#close-btn'); await page.waitForTimeout(120);
+  f = await fake(page);
+  check('창 닫기 버튼이 창을 닫으려 한다', (await page.evaluate(() => window.__closeAsked)) === 1 && f.log.filter((l) => l[0] === 'hide').length === 1, String(await page.evaluate(() => window.__closeAsked)));
+  await page.waitForTimeout(CLOSE_WAIT + 250);
+  f = await fake(page);
+  check('닫히지 않는 곳에서는 잠시 뒤 창을 내린다', f.log.filter((l) => l[0] === 'hide').length === 2, String(f.log.filter((l) => l[0] === 'hide').length));
+  check('버튼 네 개가 인형, 어린 양과 겹치지 않는다', await page.evaluate(() => {
     const c = document.querySelector('.ctrls').getBoundingClientRect(), hit = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && !(b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom); };
     return ![document.getElementById('doll-wrap'), ...document.querySelectorAll('.lamb, .lamb-custom, .cross-guard')].some(hit);
   }));
@@ -280,7 +289,7 @@ function dragMap(points) {
   f = await pressPin(page); s = await state(page);
   const last = f.log.filter((l) => l[0] === 'setOptions').pop();
   check('고정을 풀면 옵션을 비운다', sorted(last[1]) === sorted({}) && sorted(f.applied) === sorted({}));
-  check('풀면 보통 창으로 그린다', !s.shape && s.pressed === 'false' && !s.hide && s.body !== 'rgba(0, 0, 0, 0)', JSON.stringify(s));
+  check('풀면 보통 창으로 그린다', !s.shape && s.pressed === 'false' && !s.hide && !s.close && s.body !== 'rgba(0, 0, 0, 0)', JSON.stringify(s));
   check('풀어도 창은 그 자리, 그 크기', f.bounds.x === 900 + 600 - W && f.bounds.y === 80 && f.bounds.width === W && f.bounds.height === H, JSON.stringify(f.bounds));
   check('보통 창에는 십자가 상자가 없다', await page.evaluate(() => !document.querySelector('.cross-guard')));
   await page.screenshot({ path: `${OUT}/framed.png` });

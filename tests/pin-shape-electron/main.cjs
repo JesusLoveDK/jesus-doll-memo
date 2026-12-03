@@ -169,6 +169,15 @@ app.whenReady().then(async () => {
   await sleep(400);
   check('창 내리기 버튼이 창을 내린다', win.isMinimized() || !win.isVisible());
   win.restore(); win.show(); await sleep(500);
+  // 창 닫기 버튼: 페이지가 부른 window.close()가 틀 없는 창에 닿는지 본다. 닫기는 가로채 창을 남겨 두고, 그러면 페이지가 잠시 뒤 창을 내리는지도 본다
+  let closeAsked = 0;
+  win.once('close', (e) => { closeAsked += 1; e.preventDefault(); });
+  await click(`document.getElementById('close-btn')`);
+  await sleep(250);
+  check('창 닫기 버튼이 창을 닫는다(창에 닫기가 닿는다)', closeAsked === 1, String(closeAsked));
+  await sleep(700);
+  check('닫히지 않으면 잠시 뒤 창을 내린다', win.isMinimized() || !win.isVisible());
+  win.restore(); win.show(); await sleep(500);
   const shaped = win;
   await click(`document.getElementById('pin-btn')`);
   for (let i = 0; i < 50 && win === shaped; i++) await sleep(100);
