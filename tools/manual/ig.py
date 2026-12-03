@@ -1,4 +1,4 @@
-# 인스타그램 카드(1080x1350, 4:5) 10장을 HTML 한 장에 만든다. 한 장씩 PNG로 찍는 것은 make.cjs가 한다.
+# 인스타그램 카드(1080x1350, 4:5) 11장을 HTML 한 장에 만든다. 한 장씩 PNG로 찍는 것은 make.cjs가 한다.
 # 쓰는 법: python3 ig.py 작업폴더   (make.cjs가 부른다)
 # 작업폴더에는 make.cjs가 만든 info.json, shots-ig/(스크린샷), cover-icon.png가 있어야 한다.
 # 카드의 글은 아래 S에 있다. 카드를 더하거나 빼면 N도 고친다.
@@ -20,7 +20,7 @@ def qr_svg(url):
 
 
 QR = qr_svg(INFO['url'])
-N = 10
+N = 11
 
 
 def top(i):
@@ -52,7 +52,8 @@ S.append(f'''<section class="slide cover">{top(1)}
   <div class="cover-main">
     <img class="cover-icon" src="cover-icon.png" alt="">
     <h1>예수님 인형 메모지</h1>
-    <p class="tag">할 일 · 달력 · 메모지를 한 창에</p>
+    <p class="tag">언제나 함께, 임마누엘</p>
+    <p class="tag2">할 일 · 달력 · 메모지를 한 창에</p>
     <div class="chips"><span>가입 없이</span><span>인터넷 없이도</span><span>휴대폰 · 컴퓨터</span></div>
   </div>
   <div class="swipe">사용법, 옆으로 넘겨 보세요 <span>→</span></div>
@@ -74,13 +75,13 @@ S.append(phone_slide(3, 2, '할 일', '오늘 할 일을 적고, 하나씩 지�
     ('적기', "아래 칸에 쓰고 '추가'"),
     ('완료', '동그라미를<br>톡 누르면 끝'),
     ('고치기 · 지우기', '연필과 × 버튼'),
-    ('다 마치면', '인형이 깡충, 하트가 뿅'),
+    ('다 마치면', "인형이 깡충,<br>'오늘도 수고했어요'"),
 ]))
 S.append(phone_slide(4, 3, '지난 할 일 알림', '어제 못 한 일도 놓치지 않게', 'remind', [
-    ('다음 날 처음 열면', '못 한 일을 한 장에 모아요'),
+    ('다음 날 처음 열면', '못 한 일을<br>한 장에 모아요'),
     ('완료', '했으면 동그라미'),
     ('오늘로', '오늘 목록으로 옮겨요'),
-    ('보류', '미뤄 두고 알림에서 빼요'),
+    ('보류', '미뤄 두고<br>알림에서 빼요'),
 ]))
 S.append(phone_slide(5, 4, '달력', '한 달을 한눈에', 'cal', [
     ('빨간 숫자', '일요일과 공휴일, 대체공휴일'),
@@ -93,14 +94,20 @@ S.append(phone_slide(6, 5, '메모지', '날짜와 상관없는 메모 한 장',
     ('장 볼 것 · 연락처', '잊기 쉬운 것도 한 곳에'),
     ('자동 저장', '쓰는 대로 저장,<br>저장 버튼은 없어요'),
 ]))
-S.append(phone_slide(7, 6, '십자가를 눌러 보세요', '위쪽 그림 속 작은 나무 십자가', 'verse', [
-    ('톡 누르면', '대속의 말씀 한 줄이 떠요'),
-    ('세 구절', '이사야 53:5<br>베드로전서 2:24<br>로마서 5:8'),
-    ('새번역', '날마다 다른 말씀부터 보여요'),
+S.append(phone_slide(7, 6, '톡, 눌러 보세요', '위쪽 그림 속 인형 · 어린 양 · 십자가', 'doll', [
+    ('예수님 인형', "깡충 뛰고<br>'언제나 함께, 임마누엘'"),
+    ('어린 양', '선한 목자의 한마디'),
+    ('십자가', '대속과 사랑의 한마디'),
+    ('풀어 쓴 말씀', '끝에 적힌 장절을<br>성경에서도 찾아보세요'),
+]))
+S.append(phone_slide(8, 7, '인형 이야기', '인형을 톡톡톡, 세 번 눌러 보세요', 'story', [
+    ('세 번 톡톡톡', '이야기 카드가 열려요'),
+    ('임마누엘', "'하나님께서 우리와<br>함께 계신다'는 뜻"),
+    ('설정에서도', "'예수님 인형 이야기'<br>→ 이야기 보기"),
 ]))
 
-# 8. 테마
-S.append(f'''<section class="slide">{top(8)}{head(7, '계절 따라 바뀌는 그림', "설정 → 테마에서 언제든 바꿀 수 있어요.")}
+# 9. 테마
+S.append(f'''<section class="slide">{top(9)}{head(8, '계절 따라 바뀌는 그림', "설정 → 테마에서 언제든 바꿀 수 있어요.")}
   <div class="themes">
     <figure><img src="shots-ig/theme-meadow.png" alt=""><figcaption>풀밭</figcaption></figure>
     <figure><img src="shots-ig/theme-snow.png" alt=""><figcaption>눈 오는 날</figcaption></figure>
@@ -108,15 +115,15 @@ S.append(f'''<section class="slide">{top(8)}{head(7, '계절 따라 바뀌는 �
   </div>{foot()}
 </section>''')
 
-S.append(phone_slide(9, 8, '저장과 백업', '내 기기 안에만 저장돼요', 'settings-top', [
+S.append(phone_slide(10, 9, '저장과 백업', '내 기기 안에만 저장돼요', 'settings-top', [
     ('이 기기에만', '서버로 보내지 않아요'),
-    ('백업 저장', '지금 내용을 파일 하나로'),
+    ('백업 저장', '지금 내용을<br>파일 하나로'),
     ('새 기기에서', '백업 불러오기로 옮겨요'),
-    ('아이폰은', '홈 화면에 추가해 두세요'),
+    ('아이폰은', '홈 화면에<br>추가해 두세요'),
 ]))
 
-# 10. 의견과 인사
-S.append(f'''<section class="slide end">{top(10)}{head(9, '의견을 들려주세요', "설정 맨 아래 '의견 보내기'")}
+# 11. 의견과 인사
+S.append(f'''<section class="slide end">{top(11)}{head(10, '의견을 들려주세요', "설정 맨 아래 '의견 보내기'")}
   <div class="body"><figure class="phone"><img src="shots-ig/settings-bottom.png" alt=""></figure>
   {cards([('세 가지 중 골라요', '불편해요, 바라는 점, 좋아요'), ('연락처는', '적지 않아도 돼요'), ('할 일 · 메모는', '보내지 않아요')])}</div>
   <p class="bless">오늘도 주님 안에서 평안한 하루 보내세요</p>{foot()}
@@ -129,7 +136,7 @@ CSS = '''
 body { margin: 0; background: #888; font-family: "Gowun Dodum", "Noto Sans CJK KR", sans-serif; color: var(--ink); word-break: keep-all; }
 .slide { width: 1080px; height: 1350px; margin: 0 0 20px; padding: 56px 64px 48px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
   background: linear-gradient(#DCEEF7 0, #F2F8F0 300px, var(--paper) 520px); position: relative; }
-h1, h2, h3, .n, .pg, .brand, .tag, .chips span, .swipe, figcaption, .url, .bless, em { font-family: "Jua", "Noto Sans CJK KR", sans-serif; font-weight: 400; font-style: normal; }
+h1, h2, h3, .n, .pg, .brand, .tag, .tag2, .chips span, .swipe, figcaption, .url, .bless, em { font-family: "Jua", "Noto Sans CJK KR", sans-serif; font-weight: 400; font-style: normal; }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; color: var(--accent); }
 .brand img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 2px 8px rgba(60,40,20,.15); }
@@ -152,7 +159,8 @@ em { color: var(--accent); }
 .cover-main { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .cover-icon { width: 470px; height: 470px; border-radius: 110px; box-shadow: 0 24px 60px -18px rgba(50,40,20,.45); }
 .cover h1 { margin: 56px 0 0; font-size: 104px; color: var(--ink); letter-spacing: -1px; }
-.tag { margin: 18px 0 0; font-size: 46px; color: var(--accent); }
+.tag { margin: 18px 0 0; font-size: 54px; color: var(--accent); }
+.tag2 { margin: 12px 0 0; font-size: 36px; color: var(--soft); }
 .chips { display: flex; gap: 18px; margin-top: 44px; }
 .chips span { font-size: 34px; padding: 12px 28px; border-radius: 999px; background: #fff; border: 2.5px dashed var(--accent); color: var(--accent); }
 .swipe { align-self: center; font-size: 38px; color: #fff; background: var(--accent); padding: 22px 48px; border-radius: 999px; box-shadow: 0 10px 26px -10px rgba(30,70,50,.6); }

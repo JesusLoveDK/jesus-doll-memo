@@ -52,6 +52,7 @@ cal_fig = shot('cal', [(1, C['nav']), (2, C['red']), (3, C['sum'])])
 rem_fig = shot('remind', [(1, R['remind']['list']), (2, R['remind']['foot'])])
 set_fig = shot('settings-top', [(1, R['settings']['theme']), (2, R['settings']['backup'])])
 setb_fig = shot('settings-bottom', [(1, R['settingsBottom']['voc']), (2, R['settingsBottom']['ver'])])
+say_fig = shot('verse', [(1, T['doll']), (2, T['lamb'], 'tr'), (3, T['cross'], 'tr')])   # 십자가를 누른 화면에 누를 수 있는 셋을 표시한다
 
 qr = qr_svg(URL)
 
@@ -59,6 +60,7 @@ BODY = f'''
 <section class="cover">
   <img class="cover-icon" src="cover-icon.png" alt="">
   <h1>예수님 인형 메모지</h1>
+  <p class="motto">언제나 함께, 임마누엘</p>
   <p class="sub">사용 안내서</p>
   <p class="lead">할 일, 달력, 메모지를 한 창에 담은 작은 메모장이에요.<br>예수님 인형과 함께 오늘 할 일을 적고, 지난 일을 돌아보세요.</p>
   <div class="qr-box">
@@ -72,8 +74,8 @@ BODY = f'''
   <h2>차례</h2>
   <ol>
     <li>처음 열기와 앱으로 두기</li><li>화면 둘러보기</li><li>할 일</li><li>지난 할 일 알림</li><li>달력</li>
-    <li>메모지</li><li>십자가와 말씀</li><li>테마</li><li>저장과 백업</li><li>컴퓨터에서 쓰기</li>
-    <li>의견 보내기</li><li>자주 묻는 질문</li>
+    <li>메모지</li><li>인형 이야기</li><li>눌러 보는 한마디</li><li>테마</li><li>저장과 백업</li>
+    <li>컴퓨터에서 쓰기</li><li>의견 보내기</li><li>자주 묻는 질문</li>
   </ol>
 </section>
 
@@ -86,7 +88,7 @@ BODY = f'''
     <div class="card"><h3>안드로이드</h3><ol><li><b>크롬</b>으로 주소를 열어요.</li><li>메모지 오른쪽 위 <b>설정</b>에서 <b>홈 화면에 추가</b>를 눌러요.</li><li>버튼이 없으면 크롬 메뉴(⋮)의 <b>홈 화면에 추가</b>를 써요.</li></ol></div>
     <div class="card"><h3>윈도우 · 맥</h3><ol><li><b>크롬</b>이나 <b>엣지</b>로 주소를 열어요.</li><li><b>설정</b>의 <b>이 컴퓨터에 설치</b>를 누르거나, 주소창 오른쪽의 설치 아이콘을 눌러요.</li><li>맥의 사파리라면 <b>파일</b> 메뉴의 <b>Dock에 추가</b>를 써요.</li></ol></div>
   </div>
-  <p class="note">아이폰에서는 홈 화면에 둔 앱과 사파리가 내용을 따로 저장해요. 사파리에서 먼저 쓰셨다면 '9. 저장과 백업'의 방법으로 옮겨 주세요.</p>
+  <p class="note">아이폰에서는 홈 화면에 둔 앱과 사파리가 내용을 따로 저장해요. 사파리에서 먼저 쓰셨다면 '10. 저장과 백업'의 방법으로 옮겨 주세요.</p>
 </section>
 
 <section class="sec fig-left">
@@ -94,8 +96,8 @@ BODY = f'''
   <div class="row">
     {todo_fig}
     <ol class="legend">
-      <li><b>예수님 인형</b> 누르면 깡충 뛰어요. 그날 할 일을 모두 마치면 하트와 함께 뛰어요.</li>
-      <li><b>십자가</b> 누르면 말씀 한 줄이 떠요. (7장)</li>
+      <li><b>예수님 인형</b> 누르면 깡충 뛰고 한마디를 건네요. 톡톡톡 세 번 누르면 인형 이야기가 열려요. (7장)</li>
+      <li><b>십자가</b> 누르면 말씀을 풀어 쓴 한마디가 떠요. 어린 양도 눌러 보세요. (8장)</li>
       <li><b>설정</b> 테마, 백업, 앱 설치, 의견 보내기가 있어요. 컴퓨터에서는 옆에 <b>고정</b> 버튼도 있어요.</li>
       <li><b>탭</b> 할 일 · 달력 · 메모지를 오가요.</li>
       <li><b>날짜 넘기기</b> ‹ › 로 하루씩, <b>오늘</b>로 바로 돌아와요.</li>
@@ -119,7 +121,7 @@ BODY = f'''
     <dt>지우기</dt><dd>×를 누르면 지워지고, 아래에 잠깐 뜨는 <b>되돌리기</b>로 되살릴 수 있어요.</dd>
     <dt>다른 날</dt><dd>‹ › 로 하루씩 넘기거나 달력에서 날을 골라요. <b>오늘</b>을 누르면 오늘로 돌아와요.</dd>
   </dl>
-  <p>그날 할 일을 모두 마치면 인형이 깡충 뛰며 하트를 띄워 줘요.</p>
+  <p>그날 할 일을 모두 마치면 인형이 깡충 뛰며 하트를 띄우고, <b>오늘도 수고했어요</b> 하고 말해 줘요.</p>
 </section>
 
 <section class="sec fig-right">
@@ -170,21 +172,37 @@ BODY = f'''
 </section>
 
 <section class="sec fig-left">
-  <h2><i>7</i>십자가와 말씀</h2>
+  <h2><i>7</i>인형 이야기</h2>
   <div class="row">
-    {shot('verse')}
+    {shot('story')}
     <div class="text">
-      <p>위쪽 그림의 작은 나무 십자가를 눌러 보세요. 우리를 위해 십자가를 지신 주님의 대속을 전하는 말씀 한 줄이 아래에 잠시 떠요.</p>
-      <ul class="verses"><li>이사야 53:5</li><li>베드로전서 2:24</li><li>로마서 5:8</li></ul>
-      <p>말씀은 새번역이에요. 날마다 다른 말씀부터 보여 주고, 다시 누르면 다음 말씀으로 넘어가요.</p>
-      <p class="note">눈 오는 날 테마에서는 언덕 위 십자가에 눈이 쌓여 있고, 성탄 테마에서는 별 옆에 나무 십자가 장식이 걸려 있어요.</p>
+      <p>이 메모지에는 <b>언제나 함께, 임마누엘</b>이라는 작은 이름이 붙어 있어요. 임마누엘은 ‘하나님께서 우리와 함께 계신다’는 뜻이에요.</p>
+      <p>위쪽 그림의 예수님 인형을 <b>톡톡톡, 연달아 세 번</b> 눌러 보세요. 인형이 건네는 이야기 카드가 열려요. <b>설정</b>의 <b>예수님 인형 이야기 → 이야기 보기</b>로도 열 수 있어요.</p>
+      <p>카드에는 임마누엘의 뜻과 인형의 인사, 이 인형과 메모지를 만든 마음이 적혀 있어요. <b>닫기</b>를 누르면 하던 자리로 돌아와요.</p>
+      <p class="note">이야기 카드는 스스로 뜨지 않아요. 보고 싶을 때 열어 보세요.</p>
     </div>
   </div>
 </section>
 
+<section class="sec fig-right">
+  <h2><i>8</i>눌러 보는 한마디</h2>
+  <div class="row">
+    <div class="text">
+      <p>위쪽 그림의 셋을 눌러 보세요. 한마디가 잠시 떴다가 사라지고, 다시 누르면 다음 한마디가 나와요.</p>
+      <ol class="legend">
+        <li><b>예수님 인형</b> <b>언제나 함께, 임마누엘</b>로 시작해 함께하심, 담대함, 평안의 한마디를 건네요. 부활절과 성탄절에는 그날의 한마디가 먼저 나와요.</li>
+        <li><b>어린 양</b> 우리를 돌보시는 선한 목자의 한마디예요.</li>
+        <li><b>십자가</b> 우리를 위해 십자가를 지신 주님의 대속과 사랑을 전하는 한마디예요.</li>
+      </ol>
+      <p>한마디는 성경 말씀을 쉬운 말로 풀어 쓴 것이에요. 끝에 <b>(요한복음 3:16에서)</b>처럼 장절이 적혀 있으니, 찾아서 성경으로도 읽어 보세요.</p>
+    </div>
+    {say_fig}
+  </div>
+</section>
+
 <section class="sec">
-  <h2><i>8</i>테마</h2>
-  <p><b>설정 → 테마</b>에서 고를 수 있어요. 처음에는 계절을 따라 골라져요. 1~2월은 눈 오는 날, 12월은 성탄, 그 밖의 달은 풀밭이에요. 한 번 고르면 그대로 남아요.</p>
+  <h2><i>9</i>테마</h2>
+  <p><b>설정 → 테마</b>에서 고를 수 있어요. 처음에는 계절을 따라 골라져요. 1~2월은 눈 오는 날, 12월은 성탄, 그 밖의 달은 풀밭이에요. 한 번 고르면 그대로 남아요. 언덕 위의 십자가도 테마를 따라서, 눈 오는 날에는 눈이 쌓이고 성탄에는 별 옆의 나무 장식으로 걸려 있어요.</p>
   <div class="themes">
     <figure><img src="shots/theme-meadow.png" alt=""><figcaption>풀밭</figcaption></figure>
     <figure><img src="shots/theme-snow.png" alt=""><figcaption>눈 오는 날</figcaption></figure>
@@ -193,7 +211,7 @@ BODY = f'''
 </section>
 
 <section class="sec fig-right">
-  <h2><i>9</i>저장과 백업</h2>
+  <h2><i>10</i>저장과 백업</h2>
   <div class="row">
     <div class="text">
       <p>적은 내용은 <b>지금 쓰는 기기의 브라우저 안에만</b> 저장돼요. 서버로 보내지 않아서, 다른 사람은 볼 수 없고 다른 기기와 자동으로 맞춰지지도 않아요.</p>
@@ -211,7 +229,7 @@ BODY = f'''
 </section>
 
 <section class="sec">
-  <h2><i>10</i>컴퓨터에서 쓰기</h2>
+  <h2><i>11</i>컴퓨터에서 쓰기</h2>
   <h3>작은 창으로 띄워 두기(고정)</h3>
   <p>윈도우와 맥의 크롬이나 엣지에서는 위쪽에 <b>고정</b> 버튼이 있어요. 누르면 메모지가 작은 창으로 떠서 다른 창 위에 머물러요. 일하면서 할 일을 곁에 두기 좋아요. 작은 창을 닫으면 원래 자리로 돌아와요.</p>
   <h3>단축키</h3>
@@ -227,7 +245,7 @@ BODY = f'''
 </section>
 
 <section class="sec fig-left">
-  <h2><i>11</i>의견 보내기</h2>
+  <h2><i>12</i>의견 보내기</h2>
   <div class="row">
     {setb_fig}
     <div class="text">
@@ -242,10 +260,10 @@ BODY = f'''
 </section>
 
 <section class="sec faq">
-  <h2><i>12</i>자주 묻는 질문</h2>
+  <h2><i>13</i>자주 묻는 질문</h2>
   <dl>
     <dt>다른 기기에서 열었더니 내용이 없어요.</dt>
-    <dd>기기와 브라우저마다 따로 저장해요. '9. 저장과 백업'의 방법으로 옮겨 주세요. 아이폰은 사파리와 홈 화면 앱도 따로예요.</dd>
+    <dd>기기와 브라우저마다 따로 저장해요. '10. 저장과 백업'의 방법으로 옮겨 주세요. 아이폰은 사파리와 홈 화면 앱도 따로예요.</dd>
     <dt>새 기능이 생겼다던데 그대로예요.</dt>
     <dd>새 판은 앱을 다음에 열 때 받아요. <b>새 판이 준비됐어요</b> 알림이 뜨면 <b>새로 고침</b>을 눌러 주세요. 적어 둔 내용은 그대로 남아요.</dd>
     <dt>인터넷이 없어도 되나요?</dt>
@@ -294,8 +312,6 @@ b { font-weight: 700; }
 .keys li { display: flex; gap: .6em; align-items: baseline; margin: .3em 0; }
 .k { flex: none; display: inline-grid; place-items: center; width: 1.9em; height: 1.6em; border-radius: 6px; background: var(--paper); border: 1.2px solid var(--line); font-family: "Jua", sans-serif; color: var(--gold); }
 .k.red { color: var(--red); } .k.blue { color: var(--blue); }
-.verses { display: flex; flex-wrap: wrap; gap: .4em; list-style: none; padding: 0; margin: .5em 0; }
-.verses li { border: 1.2px dashed var(--accent); color: var(--accent); border-radius: 999px; padding: .05em .8em; }
 .themes { display: grid; gap: .6em; }
 .themes figure { margin: 0; }
 .themes img { display: block; width: 100%; border-radius: 10px; box-shadow: 0 2px 10px rgba(60,40,20,.18); }
@@ -309,7 +325,8 @@ code { font-family: monospace; background: #F6F1E6; padding: 0 .3em; border-radi
 .end { margin-top: 1.6em; text-align: center; color: var(--accent); font-family: "Jua", sans-serif; }
 .cover { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(#DDEFF7, #F4FAF2 60%, var(--paper)); }
 .cover h1 { color: var(--ink); margin: .4em 0 0; }
-.cover .sub { color: var(--accent); margin: .1em 0 .8em; }
+.cover .motto { font-family: "Jua", "Noto Sans CJK KR", sans-serif; color: var(--accent); margin: .25em 0 0; }
+.cover .sub { color: var(--soft); margin: .5em 0 .8em; }
 .cover .lead { color: var(--soft); }
 .qr-box { display: flex; align-items: center; gap: 1em; margin-top: 1.4em; padding: .8em 1em; border-radius: 14px; background: #fff; box-shadow: 0 2px 10px rgba(60,40,20,.12); text-align: left; }
 .qr svg { display: block; width: 100%; height: auto; }
@@ -324,7 +341,7 @@ A4_CSS = '''
 @page { size: A4; margin: 16mm 16mm 18mm; }
 @page :first { margin: 0; }
 body { font-size: 10.5pt; }
-h1 { font-size: 30pt; } .cover .sub { font-size: 17pt; } h2 { font-size: 17pt; } h3 { font-size: 12pt; }
+h1 { font-size: 30pt; } .cover .motto { font-size: 17pt; } .cover .sub { font-size: 13pt; } h2 { font-size: 17pt; } h3 { font-size: 12pt; }
 .cover { height: 297mm; padding: 20mm; break-after: page; }
 .cover-icon { width: 62mm; border-radius: 14mm; box-shadow: 0 6px 24px rgba(60,40,20,.2); }
 .cover .lead { font-size: 12pt; }
@@ -340,14 +357,14 @@ h1 { font-size: 30pt; } .cover .sub { font-size: 17pt; } h2 { font-size: 17pt; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0; }
 .themes { grid-template-columns: repeat(3, 1fr); }
 .fig-left, .fig-right { break-inside: avoid; }
-.faq { break-before: page; }
+.faq { break-inside: avoid; }
 '''
 
 PHONE_CSS = '''
 @page { size: 108mm 234mm; margin: 9mm 7mm 10mm; }
 @page :first { margin: 0; }
 body { font-size: 11pt; }
-h1 { font-size: 24pt; } .cover .sub { font-size: 15pt; } h2 { font-size: 16pt; } h3 { font-size: 12pt; }
+h1 { font-size: 24pt; } .cover .motto { font-size: 15pt; } .cover .sub { font-size: 12pt; } h2 { font-size: 16pt; } h3 { font-size: 12pt; }
 .cover { height: 234mm; padding: 10mm 8mm; break-after: page; }
 .cover-icon { width: 46mm; border-radius: 11mm; box-shadow: 0 5px 18px rgba(60,40,20,.2); }
 .qr-box { flex-direction: column; text-align: center; }

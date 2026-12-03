@@ -85,7 +85,7 @@ async function takeShots(browser, { appUrl, out, height, fontDir }) {
     await page.screenshot({ path: `${out}/todo.png` });
     rects.todo = {};
     for (const [k, sel] of Object.entries({
-      doll: ['#doll-wrap'], cross: ['.scene-meadow .cross-wood'], settings: ['#set-btn'], tabs: ['#tab-todo', '#tab-memo'],
+      doll: ['#doll-wrap'], lamb: ['svg.lamb', 'img.lamb-custom'], cross: ['.scene-meadow .cross-hit'], settings: ['#set-btn'], tabs: ['#tab-todo', '#tab-memo'],
       day: ['[data-act="day-prev"]', '[data-act="day-next"]'], prog: ['#todo-prog'], carry: ['#carry-btn'],
       check: ['#todo-list .row .chk'], edit: ['#todo-list .row .edit'], del: ['#todo-list .row .del'], hold: ['#todo-list .hold-chip'], input: ['#todo-input', '[data-act="add"]'],
     })) rects.todo[k] = await boxOf(page, sel);
@@ -107,12 +107,24 @@ async function takeShots(browser, { appUrl, out, height, fontDir }) {
     await page.mouse.click((c.x + c.w / 2) / 100 * W, (c.y + c.h / 2) / 100 * height); await page.waitForTimeout(300);
     await page.screenshot({ path: `${out}/verse.png` });
     await page.evaluate(() => { document.getElementById('toast').hidden = true; });
+    // 인형을 한 번 누른 모습: 잠시 뒤 첫마디를 건넨다(TIMING.dollTap이 지난 뒤)
+    const d = await boxOf(page, ['#doll-wrap']);
+    await page.mouse.click((d.x + d.w / 2) / 100 * W, (d.y + d.h / 2) / 100 * height); await page.waitForTimeout(1000);
+    await page.screenshot({ path: `${out}/doll.png` });
+    rects.doll = { say: await boxOf(page, ['#toast']) };
+    await page.evaluate(() => { document.getElementById('toast').hidden = true; });
     // 테마 세 가지(위쪽 그림만)
     for (const t of ['meadow', 'snow', 'xmas']) {
       await page.evaluate((t) => window.__jdm.fn.setTheme(t), t); await page.waitForTimeout(200);
       await page.screenshot({ path: `${out}/theme-${t}.png`, clip: { x: 0, y: 0, width: W, height: 300 } });
     }
     await page.evaluate(() => window.__jdm.fn.setTheme('meadow'));
+    // 인형 이야기 카드: 설정 창의 '이야기 보기'로 연다(인형을 연달아 세 번 눌러도 열린다)
+    await page.click('#set-btn'); await page.waitForTimeout(300);
+    await page.click('#pop [data-act="story"]'); await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/story.png` });
+    rects.story = { card: await boxOf(page, ['#story']) };
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     // 설정(아이폰): 위쪽과 아래쪽
     await page.click('#set-btn'); await page.waitForTimeout(300);
     await page.screenshot({ path: `${out}/settings-top.png` });

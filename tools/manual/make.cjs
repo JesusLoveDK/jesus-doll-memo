@@ -1,4 +1,4 @@
-// 사용 안내서 PDF 두 가지(A4, 휴대폰 크기)와 인스타그램 카드 10장을 만든다.
+// 사용 안내서 PDF 두 가지(A4, 휴대폰 크기)와 인스타그램 카드 11장을 만든다.
 // 앱 화면을 지금 저장소의 파일로 찍으므로, 앱을 고친 뒤 다시 돌리면 그림도 새 화면으로 바뀐다.
 //
 // 쓰는 법(저장소 맨 위 폴더에서):
@@ -6,7 +6,7 @@
 //   python3 -m pip install segno                                                 처음 한 번(QR 코드)
 //   node tools/manual/make.cjs [결과폴더]                                         기본 결과폴더는 tools/manual/build
 // 크롬 경로는 CHROME 환경 변수(없으면 /usr/bin/google-chrome, 그것도 없으면 playwright의 크로미움), 파이썬은 PYTHON 환경 변수(기본 python3)로 바꾼다.
-// 하나라도 어긋나면(글꼴을 못 불러옴, 그림이 비어 있음, 카드에서 넘친 글, QR 코드가 읽히지 않음) 끝 코드가 1이다.
+// 하나라도 어긋나면(글꼴을 못 불러옴, 그림이 비어 있음, 카드에서 넘친 글, QR 코드가 읽히지 않음, PDF에 빈 쪽이 있음) 끝 코드가 1이다.
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -114,6 +114,10 @@ const pngSize = (file) => { const b = fs.readFileSync(file); return { width: b.r
   // 5. QR 코드가 사이트 주소로 읽히는지(OpenCV가 있을 때만)
   const qr = spawnSync(PYTHON, [path.join(__dirname, 'check_qr.py'), OUT, URL], { stdio: 'inherit' });
   if (qr.status !== 0) fail('QR 코드 확인이 어긋났다');
+
+  // 6. PDF에 통째로 빈 쪽이 없는지(OpenCV와 pdftoppm이 있을 때만). 글이 쪽 끝에 딱 맞으면 다음 쪽이 비어서 나온다
+  const blank = spawnSync(PYTHON, [path.join(__dirname, 'check_pages.py'), OUT], { stdio: 'inherit' });
+  if (blank.status !== 0) fail('PDF에 빈 쪽이 있다');
 
   console.log(problems.length ? `\n어긋난 것 ${problems.length}개` : '\n모두 만들었다');
   process.exit(problems.length ? 1 : 0);
