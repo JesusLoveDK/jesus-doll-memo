@@ -67,6 +67,15 @@ const crossPoint = (page) => page.evaluate(() => { const b = [...document.queryS
     await tapDoll(page); await page.waitForTimeout(GAP + 200);
     check('한 바퀴 돌면 다시 첫마디', (await toast(page)) === MOTTO, await toast(page));
     await hideToast(page);
+    // 휴대폰 브라우저는 누른 요소 위에 네모(안드로이드 크롬은 하늘색)를 칠한다. 버튼이 아닌 것(인형, 어린 양, 십자가, 할 일 글자)까지 꺼져 있어야 한다.
+    // 그 네모 자체는 진짜 휴대폰에서만 그려지므로 여기서는 값만 본다
+    await page.evaluate(() => { const j = window.__jdm; j.fn.addItem(j.ui.day, '네모 점검', Date.now()); j.fn.render(); }); await page.waitForTimeout(150);
+    const hl = await page.evaluate(() => ['#doll-wrap', 'svg.doll', 'svg.lamb', '.cross', '.cross-hit', '.row .txt', '.row .chk', '#set-btn'].map((q) => { const n = [...document.querySelectorAll(q)].find((x) => x.getBoundingClientRect().width > 0); return n ? [q, getComputedStyle(n).webkitTapHighlightColor] : [q, '없음']; }));
+    const clear = (c) => c === 'transparent' || /^rgba\(\s*0,\s*0,\s*0,\s*0\)$/.test(c);
+    check('누른 곳에 브라우저의 네모가 칠해지지 않는다(인형, 어린 양, 십자가, 할 일 글자, 버튼)', hl.every(([, c]) => clear(c)), hl.filter(([, c]) => !clear(c)).map((x) => x.join(' ')).join(' ; '));
+    const ring = await page.evaluate(() => { const d = document.getElementById('doll-wrap'), c = getComputedStyle(d); return { outline: c.outlineStyle, active: document.activeElement === d }; });
+    check('인형을 누른 뒤에 포커스 테두리가 남지 않는다', ring.outline === 'none' && !ring.active, JSON.stringify(ring));
+    await page.evaluate(() => { const j = window.__jdm; const it = j.store.days[j.ui.day].items.find((x) => x.text === '네모 점검'); if (it) j.fn.removeItem(j.ui.day, it.id); j.fn.render(); }); await page.waitForTimeout(150); await hideToast(page);
 
     /* ── 2. 세 번 누르면 이야기 카드 ── */
     await tapDoll(page, TAPS - 1); await page.waitForTimeout(GAP + 200);
@@ -77,7 +86,7 @@ const crossPoint = (page) => page.evaluate(() => { const b = [...document.queryS
     check(`연달아 ${TAPS}번 누르면 이야기 카드가 열린다`, s.open && !s.toast && s.focus && s.inert, JSON.stringify({ ...s, body: undefined }));
     check('카드의 제목과 뜻풀이', s.title === MOTTO && s.body.includes('하나님께서 우리와 함께 계신다') && s.body.includes('마태복음 1:23'));
     check("크레딧은 팔로우온과 '1호 팬'까지만 적는다", s.body.includes('팔로우온에서 만들었어요') && s.body.includes('그 마음에 반한 1호 팬'));
-    check('말씀의 출처를 밝힌다', s.body.includes('새번역 성경(대한성서공회)') && s.body.includes('풀어 쓴'));
+    check('한마디가 풀어 쓴 말임을 밝히고 번역본 이름은 적지 않는다', s.body.includes('풀어 쓴') && s.body.includes('장절을 찾아') && !/새번역|개역|대한성서공회/.test(s.body));
     check("주소를 적지 않았으면 '키링 보러 가기'가 없고 닫기 버튼이 한 줄을 쓴다", !s.link && s.cols === 1, JSON.stringify([s.link, s.cols]));
     await page.waitForTimeout(GAP + 200);
     check('카드가 열려 있는 동안에는 한마디가 뜨지 않는다', (await toast(page)) === '');
@@ -110,7 +119,9 @@ const crossPoint = (page) => page.evaluate(() => { const b = [...document.queryS
     const cross = new Set(); const pt = await crossPoint(page);
     for (let i = 0; i < crossRefs.length; i++) { await page.mouse.click(pt[0], pt[1]); await page.waitForTimeout(150); cross.add(await toast(page)); }
     const quoted = [...cross].filter((t) => /\([^()]*\d\)$/.test(t)).length, own = [...cross].filter((t) => /에서\)$/.test(t)).length;
-    check(`십자가의 말씀이 ${crossRefs.length}가지 나온다(그대로 옮긴 것 3, 풀어 쓴 것 ${crossRefs.length - 3})`, cross.size === crossRefs.length && quoted === 3 && own === crossRefs.length - 3, `${cross.size} ${quoted} ${own}`);
+    check(`십자가의 말씀이 ${crossRefs.length}가지 나온다(모두 풀어 쓴 말, 본문 그대로 옮긴 것은 없다)`, cross.size === crossRefs.length && quoted === 0 && own === crossRefs.length, `${cross.size} ${quoted} ${own}`);
+    const verbatim = await page.evaluate(async () => { const { TEXT: T } = await import('./js/text.js'); return [...T.cross.verses, ...T.doll.lines, ...Object.values(T.doll.feast), ...T.lamb.lines].filter((v) => !v.own).map((v) => v.ref); });
+    check('글귀 파일의 한마디는 모두 풀어 쓴 말로 표시되어 있다', verbatim.length === 0, verbatim.join(', '));
     await hideToast(page);
 
     /* ── 5. 글귀 ── */

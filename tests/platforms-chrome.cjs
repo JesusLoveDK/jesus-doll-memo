@@ -95,7 +95,7 @@ async function runProfile(name, p, base) {
       if (!x || !x.inScene || !x.open) { r.problems.push(`십자가(${label}): ${JSON.stringify(x)}`); return; }
       await page.mouse.click(x.cx, x.cy); await page.waitForTimeout(200);
       const verse = await page.evaluate(() => !document.getElementById('toast').hidden && document.getElementById('toast-text').textContent);
-      if (!verse || !/ \(.+ \d+:\d+\)$/.test(verse)) r.problems.push(`십자가 말씀(${label}): ${verse}`);
+      if (!verse || !/ \(.+ \d+:\d+(에서)?\)$/.test(verse)) r.problems.push(`십자가 말씀(${label}): ${verse}`);
       await page.evaluate(() => { document.getElementById('toast').hidden = true; });
     };
     await page.goto(base); await boot();
