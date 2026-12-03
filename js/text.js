@@ -125,6 +125,7 @@ export const TEXT = Object.freeze({
     install: '앱으로 설치',
     open: '앱 열기',
     nextOpen: '앱을 다시 열면 적용돼요',
+    dragHint: '위쪽 그림을 끌면 창이 움직여요',   // 윤곽만 보이는 창으로 바뀐 직후
     denied: '고정 권한이 꺼져 있어요',
     unavailable: '이 창에서는 고정을 쓸 수 없어요',
     permission: '권한 열기',

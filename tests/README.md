@@ -10,6 +10,8 @@
 | `platforms-webkit.py` | 사파리 엔진(WebKitGTK)으로 아이폰 사파리, 맥 사파리, 아이패드 크기의 배율 | 우분투의 WebKitGTK, 가상 화면(xvfb) |
 | `voc-diag-chrome.cjs` | 의견 보내기와 진단 정보 창. `js/config.js`에 적힌 폼 주소와 칸 번호가 앱이 받는 모양인지 본다. 진짜 폼으로는 보내지 않고, 가짜 폼 주소로 바꿔 내어 준 뒤 그 주소로 가는 요청을 가로채 보낸 칸과 값을 본다. 폼을 비우면 의견 칸이 사라지는 것, 인터넷이 없을 때 모아 두기와 돌아오면 보내기 | Node, `playwright`, 크롬 |
 | `order-chrome.cjs` | 할 일 목록의 순서. 완료한 일이 잠시 뒤 아래로 내려가고 보류가 그 위에 모이는지, 완료를 풀면 원래 자리로 돌아오는지, 마우스로 끌기·손가락으로 꾹 눌러 끌기(크롬 개발자 도구의 터치 이벤트)·Alt+↑↓, 묶음 밖으로 끌리지 않는지, 끌었다 놓아도 완료로 바뀌지 않는지, 그냥 밀면 끌지 않는지, Esc로 그만두기, 새로 고친 뒤에도 순서가 남는지, 순서 값이 같은 예전 항목, 다른 기기의 고치기와 합치기, `FEATURES.doneLast`·`reorder`를 껐을 때. 끄는 모습을 찍는다 | Node, `playwright`, 크롬 |
+| `pin-shape-chrome.cjs` | 고정했을 때의 창. Claude 아티팩트판에 가짜 Claude 데스크톱 창(설명서의 규칙을 따르는 `claude.use('desktop')`)을 붙여, 고정하면 윤곽 창 옵션을 한 번만 보내는지, 창이 다시 만들어진 뒤 바탕 없이 그리는지(바탕 없이 찍은 스크린샷에서 둥근 사각형 밖은 모두 비고 안은 모두 차 있는지, 테마 세 가지·설정 창·알림·배율 2), 끄는 자리와 누르는 자리(크롬의 계산을 흉내), 창 내리기, 풀기, 권한 거절, 예전 Claude 앱, 새 판 뒤의 상태. 사이트판의 떠 있는 창을 메모지가 가득 채우는지도 본다 | Node, `playwright`, 크롬 |
+| `pin-shape-electron.sh`, `pin-shape-electron/` | 진짜 창으로 보는 윤곽. Electron으로 가짜 Claude 앱을 띄워 페이지가 보낸 옵션 그대로 틀 없는 투명한 창을 만들고, 진짜 마우스(xdotool)로 고정 버튼을 누르고 위쪽 그림을 끌고 인형·십자가·탭·설정을 누른다. 화면 전체를 찍어 둔다 | 리눅스, `electron`, xvfb, openbox, picom, xdotool, imagemagick |
 | `remind-setting-chrome.cjs` | 설정 창의 '지난 할 일'. 켜 두기·꺼 두기가 저장되고 다음 날 처음 열 때 스스로 뜨는지 안 뜨는지, '지난 할 일 보기'가 설정 창을 닫고 할 일 탭에서 알림 장을 여는지, 남은 것이 없으면 알림 띠로 알리는지, 이 항목이 없는 예전 설정을 켜 두기로 읽는지, `FEATURES.reminder`를 끄면 설정 창에서 사라지는지. 설정 창을 테마 세 가지와 휴대폰·낮은 창에서 찍는다 | Node, `playwright`, 크롬 |
 | `holidays.mjs` | 한국의 공휴일·명절 계산. 2025~2027년 정부 발표(월력요항)와 2028~2030년 규칙으로 계산한 쉬는 날, 음력 표를 한국천문연구원 자료와 맞춰 본다. 브라우저가 필요 없다 | Node |
 | `upgrade-chrome.cjs` | 예전 커밋을 쓰던 브라우저가 지금 폴더의 새 판으로 올라오는지, 적어 둔 내용이 남는지 | Node, `playwright`, 크롬, git |
@@ -26,6 +28,7 @@ node tests/platforms-chrome.cjs /tmp/jdm-platforms ipad,mac  # 몇 가지만
 node tests/voc-diag-chrome.cjs /tmp/jdm-voc                 # 의견 보내기와 진단 정보
 node tests/remind-setting-chrome.cjs /tmp/jdm-remind        # 지난 할 일 알림과 설정 창의 '지난 할 일'
 node tests/order-chrome.cjs /tmp/jdm-order                  # 할 일의 순서: 완료 아래로, 끌기, Alt+↑↓
+node tests/pin-shape-chrome.cjs /tmp/jdm-pin-shape          # 고정했을 때의 창: 윤곽만 보이는 창, 떠 있는 창
 node tests/holidays.mjs                                       # 공휴일·명절(KR_DAYS, LUNAR_MONTHS)을 고쳤을 때
 node tests/upgrade-chrome.cjs origin/main                    # sw.js나 저장되는 데이터의 모양을 바꿨을 때
 python3 tests/icon-sheet.py /tmp/jdm-icon-sheet.png          # 아이콘을 바꿨을 때
@@ -43,6 +46,24 @@ xvfb-run -a /usr/bin/python3 tests/platforms-webkit.py /tmp/jdm-webkit 8125
 `python3-gi`는 우분투 기본 파이썬(24.04는 3.12)용으로 깔린다. `/usr/bin/python3`이 다른 판(예: 3.13)이면 `import gi`가 실패하니 `/usr/bin/python3.12`로 실행한다.
 
 결과 폴더에 환경마다 스크린샷과 `report.json`이 생긴다. 화면을 바꿨으면 스크린샷을 눈으로 본다.
+
+## 윤곽만 보이는 창
+
+설치한 Claude 앱에서 고정하면 창이 틀도 바탕도 없는 투명한 창이 된다(README.md의 '고정했을 때의 창'). 위쪽 그림(`.scene`), 고정 버튼 둘레, `js/pin.js`, `css/app.css`의 '윤곽만 보이는 창'을 고쳤으면 두 점검을 모두 돌린다.
+
+```
+node tests/pin-shape-chrome.cjs /tmp/jdm-pin-shape          # 가짜 Claude 창. 어디서나 돈다
+
+sudo apt-get install xvfb openbox picom xdotool imagemagick  # 진짜 창(리눅스). 처음 한 번
+npm install --no-save electron                                # 실행 파일이 받아지지 않았으면 node node_modules/electron/install.js
+sh tests/pin-shape-electron.sh /tmp/jdm-pin-electron         # ELECTRON=경로 로 실행 파일을 바꾼다
+```
+
+- 가짜 Claude 창은 Claude의 desktop 기능 설명서(런타임 계약 0.2.100)에 적힌 규칙으로 만들었다. 진짜 Claude 데스크톱 앱에서 돌린 것이 아니다.
+- 끄는 자리는 크롬이 계산하는 방식을 흉내 내어 본다(`pin-shape-chrome.cjs`의 `dragMap`). 진짜 창에서의 끌기와 누르기는 Electron 점검이 본다. 손 그림이 인형 자리를 다시 끄는 자리로 만들던 문제는 Electron 점검이 찾았고, 지금은 두 점검이 모두 잡는다.
+- Electron 점검은 리눅스의 가상 화면에서 돈다. 윈도우와 맥이 투명한 창을 그리는 것까지는 확인하지 못한다.
+- 크롬이 떠 있는 작은 창을 청한 크기(안쪽 384×676)로 열고 제목 표시줄을 그리는 것은 2026년 12월 3일에 가상 화면의 진짜 크롬 창으로 한 번 확인했다. 점검에는 넣지 않았다(화면 없는 크롬은 작은 창의 크기를 제멋대로 줄인다).
+- 직접 볼 것(윈도우와 맥의 Claude 데스크톱 앱): 고정했을 때 둥근 모서리 바깥이 검거나 회색으로 칠해지지 않고 뒤의 화면이 보이는지, 다른 창을 눌러도 메모지가 위에 남고 제목 표시줄이 다시 나타나지 않는지, 위쪽 그림을 끌면 창이 움직이는지, 인형·십자가·버튼이 눌리는지.
 
 ## 흉내 내는 방법과 한계
 

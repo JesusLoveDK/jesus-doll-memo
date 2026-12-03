@@ -44,6 +44,12 @@ window.__JDM_STANDALONE__ = true; // Claude 밖에서 혼자 도는 판이라는
 })();
 </script>
 <!-- site-only:end -->
+<script>
+// 설치한 Claude 앱에서 고정해 둔 창은 틀도 바탕도 없이 메모지의 윤곽만 보인다(js/pin.js).
+// 그 창이 열리는 첫 순간부터 바탕을 칠하지 않도록, 고정해 두었으면 여기서 미리 표시해 둔다. 창의 실제 상태는 뒤에 js/pin.js가 확인해 다시 맞춘다.
+// 'jdm:ui:v1'은 js/config.js의 KEYS.ui와 같아야 한다(tests/pin-shape-chrome.cjs가 확인한다)
+try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem('jdm:ui:v1') || '{}').pin === true) document.documentElement.setAttribute('data-shape', ''); } catch (e) { /* 저장소를 읽을 수 없는 곳 */ }
+</script>
 </head>
 <body>
 <div class="desk" id="desk" data-theme="meadow" data-boot>
@@ -58,6 +64,7 @@ window.__JDM_STANDALONE__ = true; // Claude 밖에서 혼자 도는 판이라는
       <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1.2-4.4L15.6 5.2l3.2 3.2-9.4 9.4L5 19zM13.6 7.2l3.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-.8 5.6L17.5 13h-11l3.3-3.4L9 4zM12 13v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 8h8M17 8h3M4 16h3M12 16h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14.5" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-min" viewBox="0 0 24 24"><path d="M6.5 12h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
       <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2c0-2.9 2.1-4.8 4.5-4.8 1.3 0 2.4.6 3 1.6.6-1 1.7-1.6 3-1.6 2.4 0 4.5 1.9 4.5 4.8 0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor"/></symbol>
       <symbol id="st-meadow" viewBox="0 0 24 24">
         <g fill="currentColor">
@@ -264,6 +271,10 @@ window.__JDM_STANDALONE__ = true; // Claude 밖에서 혼자 도는 판이라는
       </button>
       <button type="button" class="chip-btn" id="set-btn" data-act="settings" aria-haspopup="dialog" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-set"/></svg><span>설정</span>
+      </button>
+      <!-- 윤곽만 보이는 창(설치한 Claude 앱에서 고정했을 때)에는 제목 표시줄이 없어서 창을 내리는 버튼을 여기에 둔다. js/pin.js가 그때만 보인다 -->
+      <button type="button" class="chip-btn icon" id="hide-btn" data-act="win-hide" aria-label="창 내리기" title="창 내리기" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-min"/></svg>
       </button>
     </div>
   </header>

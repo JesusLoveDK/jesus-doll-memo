@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-02.7',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-03.1',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -263,3 +263,17 @@ export const ICON = Object.freeze({
 
 /* ───────── 설치한 Claude 앱의 창을 처음 놓는 자리 ───────── */
 export const PLACEMENT = Object.freeze({ anchor: 'top_right', margin: 28 });
+
+/* ───────── 설치한 Claude 앱에서 고정했을 때의 창(js/pin.js) ─────────
+   틀도 바탕도 없는 투명한 창으로 바꿔 메모지의 윤곽만 보이게 한다. 이름은 Claude 데스크톱 앱(Electron)의 창 옵션이다.
+   창의 크기는 css/tokens.css의 --float-w, --float-h를 쓴다. 옵션이 하나라도 달라지면 창이 다시 만들어지므로 늘 같은 값을 보낸다 */
+export const PIN_WINDOW = Object.freeze({
+  frame: false,           // 제목 표시줄과 창 테두리를 없앤다
+  transparent: true,      // 창의 바탕을 칠하지 않는다. 메모지의 둥근 모서리 바깥으로 뒤의 화면이 보인다
+  alwaysOnTop: true,      // 다른 창 위에 둔다
+  dragHeight: 0,          // 앱이 창 위쪽에 깔아 주는 끌기 띠를 없앤다. 끄는 자리는 css/app.css가 정한다(위쪽 그림)
+  hasShadow: false,       // 창 그림자를 끈다. 투명한 창의 그림자는 맥에서 윤곽 밖에 자국으로 남기도 한다
+  resizable: false,       // 투명한 창은 크기를 바꾸면 투명이 풀리는 기기가 있다(Electron 문서). 메모지 크기로 고정한다
+  maximizable: false,     // 끄는 자리를 두 번 눌러도 커지지 않게
+  fullscreenable: false,
+});

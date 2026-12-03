@@ -27,7 +27,7 @@ import { applyArt, drawIcon, showVerse } from './art.js';
 import { render, setTab, gotoDay, shiftMonth, setTheme, tick } from './nav.js';
 import { onKey } from './keys.js';
 import { initReorder } from './reorder.js';
-import { renderPin, onPin, closeFloat, initDesktop, requestClaudeInstall, fitAppWindowOnce } from './pin.js';
+import { renderPin, onPin, closeFloat, initDesktop, requestClaudeInstall, fitAppWindowOnce, hideWindow } from './pin.js';
 import { watchForUpdate } from './update.js';
 
 /* ───────── 누르기 ─────────
@@ -81,6 +81,7 @@ app.addEventListener('click', (e) => {
       break;
     }
     case 'pin': onPin(); break;
+    case 'win-hide': hideWindow(); break;
     case 'install': requestClaudeInstall(); break;
     case 'open-app': env.desktop.install.open().catch(() => {}); break;
     // 의견 보내기와 진단 정보
@@ -139,6 +140,7 @@ if (resumed) {
   if (resume.tab in el.panels) ui.tab = resume.tab;
   if (typeof resume.draft === 'string') el.input.value = resume.draft.slice(0, LIMITS.itemText);
   ui.remindChecked = ui.today;
+  env.justPinned = resume.pin === true;
 }
 
 setTab(ui.tab);

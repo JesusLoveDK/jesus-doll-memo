@@ -43,6 +43,8 @@ export const env = {
   inApp: false,                 // 설치한 Claude 앱 안인지
   install: INSTALL.UNAVAILABLE, // Claude 데스크톱 앱이 알려 주는 설치 상태
   pinned: false,                // 설치한 Claude 앱에서 항상 위가 켜져 있는지
+  shaped: false,                // 설치한 Claude 앱의 창에 틀과 바탕이 없는지(윤곽만 보이는 창)
+  justPinned: false,            // 방금 고정을 켜서 창이 다시 만들어진 직후인지. 끄는 법을 한 번 알려 준다
   pip: null,                    // 메모지가 옮겨 가 있는 작은 창. 없으면 null
   installEvt: null,             // 크롬·엣지가 "설치할 수 있다"고 알려 준 이벤트
 };
