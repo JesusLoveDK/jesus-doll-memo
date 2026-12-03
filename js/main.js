@@ -11,7 +11,7 @@ import { LS } from './storage.js';
 import { touchOnly, isIOS, openedFromFile } from './device.js';
 import { now, DAY_RE, keyOf, addDays, fmtDay, easter, churchDays, feastOf, krDays } from './dates.js';
 import { runtimeReady } from './claude.js';
-import { store, cleanDay, mergeDay, sig, overdueItems, addItem, removeItem, restoreItem, setState } from './store.js';
+import { store, cleanDay, mergeDay, sig, overdueItems, addItem, removeItem, restoreItem, setState, placeItem, listOrder } from './store.js';
 import { loadLocal, getNamespace, saveIfPending } from './persist.js';
 import { sync, pushState, initSync, retryPushes } from './sync.js';
 import { prefs, ui, env } from './state.js';
@@ -26,6 +26,7 @@ import { diagLine, copyDiag, checkUpdate, tapVersion } from './diag.js';
 import { applyArt, drawIcon, showVerse } from './art.js';
 import { render, setTab, gotoDay, shiftMonth, setTheme, tick } from './nav.js';
 import { onKey } from './keys.js';
+import { initReorder } from './reorder.js';
 import { renderPin, onPin, closeFloat, initDesktop, requestClaudeInstall, fitAppWindowOnce } from './pin.js';
 import { watchForUpdate } from './update.js';
 
@@ -107,6 +108,7 @@ el.input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addFromInput(); }  // 한글을 조합하는 중의 Enter는 넘긴다
 });
 el.memo.addEventListener('input', onMemoInput);
+initReorder(el.list);  // 할 일을 꾹 눌러 끌어 순서 바꾸기
 document.addEventListener('keydown', (e) => { ui.touched = true; onKey(e); });
 $('pip-back').addEventListener('click', closeFloat);
 
@@ -152,6 +154,6 @@ maybeRemind();
 
 // 점검용: 파일로 열었거나 localhost일 때만 안쪽을 내보인다
 if (openedFromFile() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  window.__jdm = { store, ui, prefs, env, sync, pushState, fn: { drawIcon, easter, churchDays, feastOf, krDays, mergeDay, cleanDay, sig, keyOf, addDays, fmtDay, overdueItems, render, gotoDay, setTheme, setTab, tick, maybeRemind, addItem, removeItem, restoreItem, setState,
+  window.__jdm = { store, ui, prefs, env, sync, pushState, fn: { drawIcon, easter, churchDays, feastOf, krDays, mergeDay, cleanDay, sig, keyOf, addDays, fmtDay, overdueItems, render, gotoDay, setTheme, setTab, tick, maybeRemind, addItem, removeItem, restoreItem, setState, placeItem, listOrder,
     diagLine, flushVoc, pastUndone: () => overdueItems(ui.today), setDone: (key, id, done) => setState(key, id, done ? ITEM_STATE.DONE : ITEM_STATE.TODO) } };
 }

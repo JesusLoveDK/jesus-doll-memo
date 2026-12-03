@@ -26,7 +26,8 @@ export const ui = {
   day: todayKey(),                 // 보고 있는 날
   month: todayKey().slice(0, 7),   // 달력에 펼친 달 '2026-12'
   editing: null,                   // 고치는 중인 할 일의 id
-  listDirty: false,                // 고치는 동안 미뤄 둔 다시 그리기가 있는지
+  listDirty: false,                // 고치거나 끄는 동안 미뤄 둔 다시 그리기가 있는지
+  dragging: false,                 // 할 일 줄을 끌어 옮기는 중인지(reorder.js)
   lastPick: { day: '', at: 0 },    // 달력에서 마지막으로 누른 날과 시각(두 번 누르기 판별)
   memoTypedAt: 0,                  // 메모를 마지막으로 친 시각
   pop: null,                       // 열려 있는 작은 창(POP 값). 없으면 null

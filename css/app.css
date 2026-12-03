@@ -147,6 +147,11 @@ body:has(.desk[data-boot]) { background: var(--paper); } /* 그동안은 종이 
 }
 .row { display: grid; grid-template-columns: 34px 1fr auto auto auto; align-items: center; min-height: var(--row-h); border-bottom: 1.5px dashed var(--line); }
 .row.in { animation: row-in .22s ease; }
+/* 순서 바꾸기(js/reorder.js): 꾹 누른 줄은 떠올라 손가락을 따라가고, 같은 묶음의 다른 줄은 비켜난다 */
+.row { -webkit-touch-callout: none; }  /* 꾹 눌렀을 때 아이폰의 글 메뉴를 띄우지 않는다 */
+.row .txt { user-select: none; -webkit-user-select: none; }
+.list.sorting .row:not(.dragging), .row.moving { transition: transform var(--row-move) ease; }
+.row.dragging { position: relative; z-index: 2; background: var(--paper); border-radius: 10px; box-shadow: var(--drag-lift); cursor: grabbing; }
 .chk { position: relative; width: 34px; height: var(--row-h); display: grid; place-items: center; border-radius: 10px; }
 .chk::before {
   content: ""; width: 21px; height: 21px; border-radius: 50%; border: 1.6px solid var(--ink-soft); background: var(--paper);

@@ -1,11 +1,12 @@
 // 할 일 탭. 보고 있는 날(ui.day)의 목록을 그리고, 추가·완료·고치기·지우기·보류 풀기를 한다.
+// 목록은 '아직 하지 않음 → 보류 → 완료' 묶음으로 보인다(store.js의 listOrder). 순서 바꾸기는 reorder.js가 한다.
 
 import { FEATURES, ITEM_STATE, LIMITS, TIMING } from './config.js';
 import { TEXT } from './text.js';
 import { EVT, emit } from './hub.js';
 import { app, el, h, icon } from './dom.js';
 import { fmtDay } from './dates.js';
-import { itemsOf, findItem, countState, overdueItems, addItem, setState, setText, removeItem, restoreItem } from './store.js';
+import { itemsOf, listOrder, findItem, countState, overdueItems, addItem, setState, setText, removeItem, restoreItem } from './store.js';
 import { askToKeep } from './persist.js';
 import { prefs, ui, env } from './state.js';
 import { showToast } from './toast.js';
@@ -38,14 +39,37 @@ export function renderTodoMeta() {
   if (left) el.carry.textContent = FEATURES.reminder ? TEXT.todo.overdue(left) : TEXT.todo.carry(left);
 }
 export function renderTodo() {
-  if (ui.editing) { ui.listDirty = true; return; }  // 고치는 중이면 미룬다. 지금 그리면 입력 칸이 사라진다
+  if (ui.editing || ui.dragging) { ui.listDirty = true; return; }  // 고치거나 끄는 중이면 미룬다. 지금 그리면 입력 칸이나 끄는 줄이 사라진다
   ui.listDirty = false;
+  clearTimeout(sinkTimer); sinkTimer = 0;
+  // 목록 안의 버튼에 포커스가 있었으면 다시 그린 뒤 같은 항목의 같은 버튼으로 돌려놓는다(자판으로 쓰는 사람).
+  // 고정한 작은 창으로 옮겨 가 있으면 그 창의 문서를 본다
+  const active = el.list.ownerDocument.activeElement, f = el.list.contains(active) ? active : null;
+  const fid = f && f.closest('.row') ? f.closest('.row').dataset.id : '', fcls = f ? f.classList[0] : '';
   const top = el.list.scrollTop;
-  el.list.replaceChildren(...itemsOf(ui.day).map(rowEl));
+  el.list.replaceChildren(...listOrder(itemsOf(ui.day)).map(rowEl));
   el.list.scrollTop = top;
+  if (fid) { const r = rowOf(fid), b = r && (r.querySelector('.' + fcls) || r.querySelector('.chk')); if (b) b.focus({ preventScroll: true }); }
   renderTodoMeta();
 }
+// 다시 그리되, 자리를 옮긴 줄은 원래 자리에서 새 자리로 미끄러지게 한다(움직임 줄이기를 켠 기기에서는 바로 옮긴다)
+export function renderTodoMoving() {
+  const before = new Map([...el.list.children].map((r) => [r.dataset.id, r.getBoundingClientRect().top]));
+  renderTodo();
+  if (ui.listDirty) return;
+  for (const r of el.list.children) {
+    const was = before.get(r.dataset.id); if (was == null) continue;
+    const dy = was - r.getBoundingClientRect().top; if (Math.abs(dy) < 1) continue;
+    r.style.transform = `translateY(${dy}px)`; void r.offsetWidth;
+    r.classList.add('moving'); r.style.transform = '';
+    r.addEventListener('transitionend', () => r.classList.remove('moving'), { once: true });
+  }
+}
 const rowOf = (id) => el.list.querySelector(`[data-id="${CSS.escape(id)}"]`);
+// 완료를 누른 줄은 TIMING.doneSink 뒤에 묶음 자리로 옮긴다. 그 사이에 또 누르면 마지막 것부터 다시 센다
+let sinkTimer = 0;
+function sinkSoon() { clearTimeout(sinkTimer); sinkTimer = setTimeout(() => { sinkTimer = 0; renderTodoMoving(); }, TIMING.doneSink); }
+export function settleList() { if (sinkTimer) renderTodo(); }  // 옮기기를 기다리는 줄이 있으면 지금 제자리로 보낸다(reorder.js)
 
 /* ───────── 추가 ───────── */
 export function addFromInput() {
@@ -59,7 +83,7 @@ export function addFromInput() {
   el.input.value = '';
   renderTodo();
   const li = rowOf(it.id);
-  if (li) { li.classList.add('in'); el.list.scrollTop = el.list.scrollHeight; }
+  if (li) { li.classList.add('in'); li.scrollIntoView({ block: 'nearest' }); }  // 새 줄은 '아직 하지 않음' 묶음의 끝. 아래에 보류·완료가 있을 수 있다
   el.input.focus();  // 이어서 쓸 수 있게 커서를 입력 칸에 남긴다
 }
 
@@ -69,11 +93,12 @@ export function toggleRow(li) {
   const it = findItem(ui.day, li.dataset.id); if (!it) return;
   const wasHold = it.state === ITEM_STATE.HOLD, done = it.state !== ITEM_STATE.DONE;
   setState(ui.day, it.id, done ? ITEM_STATE.DONE : ITEM_STATE.TODO);
-  if (wasHold) renderTodo();
-  else {  // 줄을 새로 만들지 않고 그 자리에서 바꾼다. 도장이 찍히는 움직임이 보인다
+  if (wasHold) renderTodoMoving();
+  else {  // 줄을 새로 만들지 않고 그 자리에서 바꾼다. 도장이 찍히는 움직임이 보인 뒤에 묶음 자리로 옮긴다
     li.classList.toggle('done', done);
     li.querySelector('.chk').setAttribute('aria-checked', String(done));
     renderTodoMeta();
+    if (FEATURES.doneLast) sinkSoon();
   }
   if (done) cheerIfAllDone();
 }

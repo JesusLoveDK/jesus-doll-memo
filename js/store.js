@@ -2,13 +2,13 @@
 // 화면도 저장도 모른다. 바뀌면 EVT.DATA로 알리기만 하고, 저장은 persist.js, 계정에 보내기는 sync.js가 한다.
 //
 //   store.days['2026-12-02'] = {
-//     items: [{ id, text, state, c, t }],  // state: ITEM_STATE 값, c: 만든 시각(순서), t: 마지막으로 고친 시각
+//     items: [{ id, text, state, c, t }],  // state: ITEM_STATE 값, c: 순서 값(처음은 만든 시각, 순서를 바꾸면 사이 값), t: 마지막으로 고친 시각
 //     del: { 항목 id: 지운 시각 },          // 합칠 때 지운 항목이 되살아나지 않게 남겨 두는 기록
 //     u: 이 날을 마지막으로 고친 시각,
 //   }
 //   store.memo = { text, u }
 
-import { ITEM_STATE, LIMITS, TIMING } from './config.js';
+import { FEATURES, ITEM_STATE, LIMITS, TIMING } from './config.js';
 import { EVT, emit } from './hub.js';
 import { now, addDays } from './dates.js';
 
@@ -65,6 +65,12 @@ export const findItem = (key, id) => { const d = store.days[key]; return d ? d.i
 export const itemsOf = (key) => { const d = store.days[key]; return d ? d.items : []; };
 export const countState = (items, state) => items.filter((i) => i.state === state).length;
 
+// 목록에 보이는 순서. '아직 하지 않음 → 보류 → 완료' 묶음으로 나누고(FEATURES.doneLast), 묶음 안에서는 순서 값을 따른다.
+// 순서 값은 상태와 따로 두므로 완료를 풀면 묶음 안의 원래 자리로 돌아간다
+const GROUP = { [ITEM_STATE.TODO]: 0, [ITEM_STATE.HOLD]: 1, [ITEM_STATE.DONE]: 2 };
+export const groupOf = (it) => (FEATURES.doneLast ? GROUP[it.state] || 0 : 0);
+export const listOrder = (items) => [...items].sort((a, b) => groupOf(a) - groupOf(b) || byOrder(a, b));
+
 // 지난 할 일: 오늘보다 앞선 날의 '아직 하지 않음' 항목. [날짜 키, 항목]의 목록이고 오래된 날이 먼저다.
 // 완료와 보류는 들어가지 않는다. LIMITS.overdueDays보다 오래된 날은 살피지 않는다
 export function overdueItems(today) {
@@ -109,6 +115,25 @@ export function restoreItem(key, it) {  // removeItem이 돌려준 항목을 다
   const d = dayOf(key);
   if (d.items.some((x) => x.id === it.id)) return;
   d.items.push({ ...it, t: Math.max(now(), (d.del[it.id] || 0) + 1) });
+  d.items.sort(byOrder); touch(key);
+}
+// 순서 바꾸기. id 항목을 prevId 항목 뒤, nextId 항목 앞에 둔다(맨 앞이면 prevId, 맨 뒤면 nextId가 null).
+// 옮긴 항목의 순서 값만 두 이웃의 사이 값으로 고친다. 그래야 다른 기기에서 다른 항목을 고친 것과 합칠 때 부딪히지 않는다.
+// 사이 값이 없으면(두 이웃의 순서 값이 같거나 너무 잘게 쪼갰으면) 그날의 순서 값을 0, 1, 2…로 다시 매긴 뒤에 넣는다
+export function placeItem(key, id, prevId, nextId) {
+  const d = store.days[key], it = findItem(key, id); if (!d || !it || (!prevId && !nextId)) return;
+  const between = () => {
+    const p = prevId && findItem(key, prevId), n = nextId && findItem(key, nextId);
+    const lo = p ? p.c : n.c - 2, hi = n ? n.c : p.c + 2, mid = (lo + hi) / 2;
+    return lo < mid && mid < hi ? mid : null;
+  };
+  let c = between();
+  if (c === null) {
+    d.items.sort(byOrder).forEach((x, i) => { if (x.c !== i) { x.c = i; x.t = Math.max(now(), x.t + 1); } });
+    c = between();
+  }
+  if (c === null) return;
+  it.c = c; it.t = Math.max(now(), it.t + 1);
   d.items.sort(byOrder); touch(key);
 }
 export function moveItem(fromKey, id, toKey, order) {  // 다른 날로 옮긴다. { from: 지운 항목, to: 새 항목 }을 돌려준다

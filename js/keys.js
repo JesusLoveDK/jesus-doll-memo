@@ -11,6 +11,7 @@ import { focusSelectedCell } from './calendar.js';
 import { closeReminder } from './reminder.js';
 import { closePop } from './settings.js';
 import { setTab, gotoDay } from './nav.js';
+import { moveByKey, cancelDrag } from './reorder.js';
 
 const TAB_ORDER = [TAB.TODO, TAB.CAL, TAB.MEMO];
 
@@ -18,10 +19,16 @@ export function onKey(e) {
   const t = e.target, tag = (t && t.tagName) || '';
   if (!app.isConnected || (tag !== 'BODY' && tag !== 'HTML' && !app.contains(t))) return;
   if (e.key === 'Escape') {  // 열려 있는 것을 위에서부터 하나씩 닫는다
-    if (ui.pop) { closePop(true); e.preventDefault(); }
+    if (ui.dragging) { cancelDrag(); e.preventDefault(); }
+    else if (ui.pop) { closePop(true); e.preventDefault(); }
     else if (toastOpen()) hideToast();
     else if (ui.reminder) { closeReminder(true); e.preventDefault(); }
     else if (tag === 'INPUT' || tag === 'TEXTAREA') t.blur();
+    return;
+  }
+  // Alt+↑↓: 포커스가 있는 할 일을 묶음 안에서 한 칸 옮긴다(reorder.js)
+  if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && tag !== 'INPUT') {
+    if (FEATURES.shortcuts && moveByKey(t, e.key === 'ArrowUp' ? -1 : 1)) e.preventDefault();
     return;
   }
   if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;  // 글을 치는 중에는 단축키를 받지 않는다

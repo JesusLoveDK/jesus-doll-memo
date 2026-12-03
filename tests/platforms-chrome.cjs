@@ -140,7 +140,8 @@ async function runProfile(name, p, base) {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/${name}-todo.png` });
     await page.reload(); await boot();
-    want('afterReload', await page.$$eval('#todo-list .row', (l) => l.map((li) => li.classList.contains('done'))), [true, false]);
+    // 완료한 첫 번째 할 일은 아래 묶음으로 내려가 있다(FEATURES.doneLast)
+    want('afterReload', await page.$$eval('#todo-list .row', (l) => l.map((li) => li.classList.contains('done'))), [false, true]);
     want('swControlling', await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     await page.click('#tab-memo'); await page.fill('#memo-text', name + ' 메모'); await page.waitForTimeout(600);
     await page.reload(); await boot();

@@ -65,7 +65,7 @@
 | `state.js` | 화면 상태: 보고 있는 날과 탭, 기억해 둔 테마 |
 | `sync.js` | 계정에 저장(Claude 아티팩트판에서만) |
 | `toast.js` | 알림 띠 |
-| `todo.js` | 할 일 탭 |
+| `todo.js` | 할 일 탭. 목록은 '아직 하지 않음 → 보류 → 완료' 묶음으로 보인다 |
 | `calendar.js` | 달력 탭 |
 | `memo.js` | 메모지 탭 |
 | `reminder.js` | 지난 할 일 알림 |
@@ -75,6 +75,7 @@
 | `art.js` | 인형과 어린 양 그림 바꾸기, 아이콘 그리기, 십자가를 누르면 뜨는 말씀 |
 | `nav.js` | 전체 다시 그리기, 탭·날짜·테마 바꾸기 |
 | `keys.js` | 자판 단축키 |
+| `reorder.js` | 할 일 순서 바꾸기(꾹 눌러 끌기, Alt+↑↓) |
 | `pin.js` | 고정(떠 있는 창, 설치한 앱의 창) |
 | `update.js` | 새 판이 준비됐을 때 새로 고치기 |
 | `main.js` | 시작점. 누르기를 받아 맡은 파일에 넘기고, 시작할 때 저장된 내용을 읽어 그립니다 |
@@ -102,6 +103,8 @@
 | 처음 뜨는 테마 | `js/config.js` | `FIRST_THEME` | `'auto'`, `'meadow'`, `'snow'`, `'xmas'` |
 | 인형·어린 양을 내 그림으로 | `images/`, `js/config.js` | `IMAGES` | 그림을 올리고 경로를 적습니다 |
 | 지난 할 일을 며칠 전 것까지 살필지 | `js/config.js` | `overdueDays` | 날수를 바꿉니다 |
+| 완료한 일을 목록 아래로 모으기 | `js/config.js` | `FEATURES`의 `doneLast`, `TIMING`의 `doneSink` | 끄면 적은 순서 그대로 섞여 보입니다. `doneSink`는 완료를 누른 뒤 내려가기까지의 시간입니다 |
+| 할 일 순서 바꾸기 | `js/config.js` | `FEATURES`의 `reorder`, `DRAG` | 끄면 끌기와 Alt+↑↓가 없어집니다. `DRAG.hold`는 꾹 누르는 시간입니다. 순서는 항목의 순서 값(`c`)에 저장됩니다 |
 | 지난 할 일 알림이 스스로 뜨는지 | 앱의 설정 창 | '지난 할 일'의 켜 두기·꺼 두기 | 기기마다 따로 정하고 그 기기의 `jdm:ui:v1`에 저장됩니다(`autoRemind`). 꺼 두어도 할 일 탭의 '살펴보기'와 설정 창의 '지난 할 일 보기'로 엽니다. 기능 전체를 없애려면 `FEATURES.reminder` |
 | 교회 절기 | `js/config.js` | `CHURCH_DAYS` | 한 줄이 절기 하나입니다. 줄을 더하거나 뺍니다 |
 | 공휴일과 명절 | `js/config.js` | `KR_DAYS` | 한 줄이 날 하나입니다. `off: true`면 빨간 날, 없으면 이름만 보입니다. 공휴일법이 바뀌면 여기를 고칩니다 |
