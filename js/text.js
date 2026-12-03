@@ -18,6 +18,7 @@ export const TEXT = Object.freeze({
     carry: (n) => `지난 할 일 ${n}개 오늘로 가져오기`,   // 알림 기능을 껐을 때의 버튼
     carried: (n) => `지난 할 일 ${n}개를 오늘로 가져왔어요`,
     deleted: '할 일을 지웠어요',
+    full: (n) => `하루에 ${n}개까지 적을 수 있어요`,   // 가득 찬 날에 더 적거나 옮기려 할 때
     hold: '보류',
     checkLabel: (text) => `${text} 완료 표시`,
     editLabel: (text) => `${text} 고치기`,

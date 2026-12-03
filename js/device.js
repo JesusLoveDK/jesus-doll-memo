@@ -10,6 +10,7 @@ export const isMac = () => /Mac/.test(navigator.platform);
 export const inAppWindow = () => mq('(display-mode: standalone)');                    // 주소창 없는 앱 창으로 열린 상태
 export const onHomeScreen = () => inAppWindow() || navigator.standalone === true;     // 홈 화면이나 Dock에 설치해 연 상태
 export const openedFromFile = () => location.protocol === 'file:';                    // 내려받은 파일을 더블클릭해 연 상태
+export const reducedMotion = () => mq('(prefers-reduced-motion: reduce)');            // 기기에서 '움직임 줄이기'를 켠 상태
 
 // 진단 정보와 의견에 붙이는 운영체제와 브라우저 이름. 틀려도 기능에는 영향이 없다
 export function deviceSummary() {

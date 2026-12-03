@@ -105,7 +105,9 @@
 | 처음 뜨는 테마 | `js/config.js` | `FIRST_THEME` | `'auto'`, `'meadow'`, `'snow'`, `'xmas'` |
 | 인형·어린 양을 내 그림으로 | `images/`, `js/config.js` | `IMAGES` | 그림을 올리고 경로를 적습니다 |
 | 지난 할 일을 며칠 전 것까지 살필지 | `js/config.js` | `overdueDays` | 날수를 바꿉니다 |
-| 완료한 일을 목록 아래로 모으기 | `js/config.js` | `FEATURES`의 `doneLast`, `TIMING`의 `doneSink` | 끄면 적은 순서 그대로 섞여 보입니다. `doneSink`는 완료를 누른 뒤 내려가기까지의 시간입니다 |
+| 완료한 일을 목록 아래로 모으기 | `js/config.js` | `FEATURES`의 `doneLast`, `TIMING`의 `doneSink` | 끄면 적은 순서 그대로 섞여 보입니다. `doneSink`는 완료를 누른 뒤 내려가기 시작할 때까지의 시간(밀리초)입니다. 줄이면 빨리 내려가지만, 연달아 누를 때 줄이 먼저 움직여 엉뚱한 줄을 누르기 쉬워집니다 |
+| 완료한 줄이 내려가는 모습 | `css/tokens.css` | `--sink-move`, `--sink-ease`, `--land-fade`, `--row-move`, `--drag-lift` | 완료한 줄은 떠올라(그림자 `--drag-lift`) `--sink-move` 동안 내려가고, 내려앉으면 옅은 강조색(`--accent-soft`)이 `--land-fade` 동안 비쳤다 가십니다. 다른 줄은 `--row-move` 동안 자리를 내줍니다. 기기에서 '움직임 줄이기'를 켜면 바로 옮깁니다 |
+| 하루에 적을 수 있는 할 일의 수 | `js/config.js` | `LIMITS`의 `itemsPerDay`, `itemsPerDayStored` | 다 차면 더 적지 않고 '하루에 300개까지 적을 수 있어요'로 알립니다. `itemsPerDayStored`는 저장된 것을 읽을 때 받아 주는 수이고 `itemsPerDay`보다 넉넉해야 합니다. 같거나 적으면 되돌리기나 기기 사이 합치기로 넘은 줄이 다시 열 때 잘려 나갑니다 |
 | 할 일 순서 바꾸기 | `js/config.js` | `FEATURES`의 `reorder`, `DRAG` | 끄면 끌기와 Alt+↑↓가 없어집니다. `DRAG.hold`는 꾹 누르는 시간입니다. 순서는 항목의 순서 값(`c`)에 저장됩니다 |
 | 지난 할 일 알림이 스스로 뜨는지 | 앱의 설정 창 | '지난 할 일'의 켜 두기·꺼 두기 | 기기마다 따로 정하고 그 기기의 `jdm:ui:v1`에 저장됩니다(`autoRemind`). 꺼 두어도 할 일 탭의 '살펴보기'와 설정 창의 '지난 할 일 보기'로 엽니다. 기능 전체를 없애려면 `FEATURES.reminder` |
 | 교회 절기 | `js/config.js` | `CHURCH_DAYS` | 한 줄이 절기 하나입니다. 줄을 더하거나 뺍니다 |

@@ -9,7 +9,8 @@
 | `platforms-chrome.cjs` | 크롬 엔진으로 윈도우, 맥, 맥 사파리, 안드로이드, 아이폰, 아이패드(세로·가로), 낮은 창 8가지를 흉내 낸다. 받는 매니페스트, 아이콘 파일, 설치 가능 여부, 태블릿 배율, 추가·완료·새로 고침·메모·달력·설정, 위쪽 그림의 십자가(테마마다 보이는지, 가려지지 않는지, 누르면 말씀이 뜨는지), 키보드, 인터넷 없이 열기 | Node, `playwright` 패키지, 크롬 |
 | `platforms-webkit.py` | 사파리 엔진(WebKitGTK)으로 아이폰 사파리, 맥 사파리, 아이패드 크기의 배율 | 우분투의 WebKitGTK, 가상 화면(xvfb) |
 | `voc-diag-chrome.cjs` | 의견 보내기와 진단 정보 창. `js/config.js`에 적힌 폼 주소와 칸 번호가 앱이 받는 모양인지 본다. 진짜 폼으로는 보내지 않고, 가짜 폼 주소로 바꿔 내어 준 뒤 그 주소로 가는 요청을 가로채 보낸 칸과 값을 본다. 폼을 비우면 의견 칸이 사라지는 것, 인터넷이 없을 때 모아 두기와 돌아오면 보내기 | Node, `playwright`, 크롬 |
-| `order-chrome.cjs` | 할 일 목록의 순서. 완료한 일이 잠시 뒤 아래로 내려가고 보류가 그 위에 모이는지, 완료를 풀면 원래 자리로 돌아오는지, 마우스로 끌기·손가락으로 꾹 눌러 끌기(크롬 개발자 도구의 터치 이벤트)·Alt+↑↓, 묶음 밖으로 끌리지 않는지, 끌었다 놓아도 완료로 바뀌지 않는지, 그냥 밀면 끌지 않는지, Esc로 그만두기, 새로 고친 뒤에도 순서가 남는지, 순서 값이 같은 예전 항목, 다른 기기의 고치기와 합치기, `FEATURES.doneLast`·`reorder`를 껐을 때. 끄는 모습을 찍는다 | Node, `playwright`, 크롬 |
+| `order-chrome.cjs` | 할 일 목록의 순서. 완료한 일이 잠시 뒤 아래로 내려가고 보류가 그 위에 모이는지, 완료를 풀면 원래 자리로 돌아오는지, 마우스로 끌기·손가락으로 꾹 눌러 끌기(크롬 개발자 도구의 터치 이벤트)·Alt+↑↓, 묶음 밖으로 끌리지 않는지, 끌었다 놓아도 완료로 바뀌지 않는지, 그냥 밀면 끌지 않는지, Esc로 그만두기, 새로 고친 뒤에도 순서가 남는지, 순서 값이 같은 예전 항목, 다른 기기의 고치기와 합치기, `FEATURES.doneLast`·`reorder`를 껐을 때. 완료한 줄이 내려가는 모습도 본다: 움직임을 멈춰 놓고 가운데 장면에서 줄이 떠올라 옛 자리와 새 자리 사이에 있는지, 내려앉은 뒤 표시가 남지 않는지, 움직이는 동안의 누르기가 아무것도 바꾸지 않는지, 긴 목록에서는 아래 가장자리로 빠져나가는지, '움직임 줄이기'를 켠 기기. 끄는 모습과 내려가는 모습(테마 세 가지)을 찍는다 | Node, `playwright`, 크롬 |
+| `limits-chrome.cjs` | 넘칠 때. 할 일 40개(200자짜리 포함)를 적어도 메모지 밖으로 넘치지 않고 목록만 안에서 굴러가는지(고정 창 크기, 휴대폰, 낮은 창), 지난 할 일이 40개일 때의 알림 장, 하루치가 가득 차면(`LIMITS.itemsPerDay`) 더 적히지 않고 알림 띠가 뜨며 적던 글이 남는지, 그 수를 넘은 날을 다시 열어도 잘려 나가지 않는지(`itemsPerDayStored`), 오늘이 가득 찼을 때의 '오늘로'와 '모두 오늘로', 브라우저 저장소가 가득 차 저장하지 못할 때 할 일 탭에서도 알리는지 | Node, `playwright`, 크롬 |
 | `pin-shape-chrome.cjs` | 고정했을 때의 창. Claude 아티팩트판에 가짜 Claude 데스크톱 창(설명서의 규칙을 따르는 `claude.use('desktop')`)을 붙여, 고정하면 윤곽 창 옵션을 한 번만 보내는지, 창이 다시 만들어진 뒤 바탕 없이 그리는지(바탕 없이 찍은 스크린샷에서 둥근 사각형 밖은 모두 비고 안은 모두 차 있는지, 테마 세 가지·설정 창·알림·배율 2), 끄는 자리와 누르는 자리(크롬의 계산을 흉내), 창 내리기, 풀기, 권한 거절, 예전 Claude 앱, 새 판 뒤의 상태. 사이트판의 떠 있는 창을 메모지가 가득 채우는지도 본다 | Node, `playwright`, 크롬 |
 | `pin-shape-electron.sh`, `pin-shape-electron/` | 진짜 창으로 보는 윤곽. Electron으로 가짜 Claude 앱을 띄워 페이지가 보낸 옵션 그대로 틀 없는 투명한 창을 만들고, 진짜 마우스(xdotool)로 고정 버튼을 누르고 위쪽 그림을 끌고 인형·십자가·탭·설정을 누른다. 화면 전체를 찍어 둔다 | 리눅스, `electron`, xvfb, openbox, picom, xdotool, imagemagick |
 | `remind-setting-chrome.cjs` | 설정 창의 '지난 할 일'. 켜 두기·꺼 두기가 저장되고 다음 날 처음 열 때 스스로 뜨는지 안 뜨는지, '지난 할 일 보기'가 설정 창을 닫고 할 일 탭에서 알림 장을 여는지, 남은 것이 없으면 알림 띠로 알리는지, 이 항목이 없는 예전 설정을 켜 두기로 읽는지, `FEATURES.reminder`를 끄면 설정 창에서 사라지는지. 설정 창을 테마 세 가지와 휴대폰·낮은 창에서 찍는다 | Node, `playwright`, 크롬 |
@@ -27,7 +28,8 @@ node tests/platforms-chrome.cjs /tmp/jdm-platforms          # 8가지 모두
 node tests/platforms-chrome.cjs /tmp/jdm-platforms ipad,mac  # 몇 가지만
 node tests/voc-diag-chrome.cjs /tmp/jdm-voc                 # 의견 보내기와 진단 정보
 node tests/remind-setting-chrome.cjs /tmp/jdm-remind        # 지난 할 일 알림과 설정 창의 '지난 할 일'
-node tests/order-chrome.cjs /tmp/jdm-order                  # 할 일의 순서: 완료 아래로, 끌기, Alt+↑↓
+node tests/order-chrome.cjs /tmp/jdm-order                  # 할 일의 순서: 완료 아래로(내려가는 모습), 끌기, Alt+↑↓
+node tests/limits-chrome.cjs /tmp/jdm-limits                # 넘칠 때: 긴 목록, 하루치 제한, 저장 실패 알림
 node tests/pin-shape-chrome.cjs /tmp/jdm-pin-shape          # 고정했을 때의 창: 윤곽만 보이는 창, 떠 있는 창
 node tests/holidays.mjs                                       # 공휴일·명절(KR_DAYS, LUNAR_MONTHS)을 고쳤을 때
 node tests/upgrade-chrome.cjs origin/main                    # sw.js나 저장되는 데이터의 모양을 바꿨을 때
@@ -71,3 +73,5 @@ sh tests/pin-shape-electron.sh /tmp/jdm-pin-electron         # ELECTRON=경로 �
 - WebKitGTK는 터치를 흉내 내지 못한다. 그래서 사파리 엔진의 아이패드는 태블릿 배율(`--pad-zoom`)을 직접 넣어 배율이 바르게 그려지는지만 본다.
 - 이 작업 환경처럼 인터넷이 막힌 곳에서는 웹 글꼴(Jua, Gowun Dodum)을 받지 못해 기본 글꼴로 보인다. 앱의 잘못이 아니다.
 - 실제 기기에서만 알 수 있는 것: 설치한 앱의 아이콘(크롬이 OS에 만드는 아이콘), 사파리의 'Dock에 추가'와 '홈 화면에 추가', 윈도우 작업 표시줄, 안드로이드 런처의 마스크.
+- 완료한 줄이 내려가는 움직임은 멈춰 놓고 잰 것이다. 휴대폰에서 매끄럽게 보이는지, 빠르기가 알맞게 느껴지는지는 직접 눌러 봐야 안다.
+- 저장 실패는 저장 함수가 오류를 내게 해서 흉내 냈다. 브라우저 저장소를 실제로 가득 채워 본 것은 아니다.

@@ -33,7 +33,7 @@ export function cleanItem(x) {
 export function cleanDay(x) {
   const out = { items: [], del: {}, u: 0 };
   if (!x || typeof x !== 'object') return out;
-  if (Array.isArray(x.items)) for (const it of x.items.slice(0, LIMITS.itemsPerDay)) { const c = cleanItem(it); if (c) out.items.push(c); }
+  if (Array.isArray(x.items)) for (const it of x.items.slice(0, LIMITS.itemsPerDayStored)) { const c = cleanItem(it); if (c) out.items.push(c); }
   if (x.del && typeof x.del === 'object') {
     for (const [id, t] of Object.entries(x.del).slice(0, LIMITS.deletesPerDay)) if (Number.isFinite(t)) out.del[String(id).slice(0, LIMITS.idLength)] = t;
   }
@@ -64,6 +64,9 @@ export const hasContent = (d) => d.items.length > 0 || Object.keys(d.del).length
 export const findItem = (key, id) => { const d = store.days[key]; return d ? d.items.find((x) => x.id === id) : undefined; };
 export const itemsOf = (key) => { const d = store.days[key]; return d ? d.items : []; };
 export const countState = (items, state) => items.filter((i) => i.state === state).length;
+// 그날에 더 적을 수 있는 수. 0이면 가득 찼다. 직접 적기와 오늘로 옮기기가 넣기 전에 묻는다.
+// 읽을 때 받아 주는 수(LIMITS.itemsPerDayStored)보다 적게 넣어야 다시 열었을 때 잘려 나가는 것이 없다
+export const roomIn = (key) => Math.max(0, LIMITS.itemsPerDay - itemsOf(key).length);
 
 // 목록에 보이는 순서. '아직 하지 않음 → 보류 → 완료' 묶음으로 나누고(FEATURES.doneLast), 묶음 안에서는 순서 값을 따른다.
 // 순서 값은 상태와 따로 두므로 완료를 풀면 묶음 안의 원래 자리로 돌아간다

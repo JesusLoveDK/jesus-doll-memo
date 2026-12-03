@@ -6,9 +6,10 @@ import { TEXT } from './text.js';
 import { EVT, emit } from './hub.js';
 import { app, el, h, icon } from './dom.js';
 import { fmtDay } from './dates.js';
-import { itemsOf, listOrder, findItem, countState, overdueItems, addItem, setState, setText, removeItem, restoreItem } from './store.js';
+import { itemsOf, listOrder, findItem, countState, roomIn, overdueItems, addItem, setState, setText, removeItem, restoreItem } from './store.js';
 import { askToKeep } from './persist.js';
 import { prefs, ui, env } from './state.js';
+import { reducedMotion } from './device.js';
 import { showToast } from './toast.js';
 
 /* ───────── 그리기 ───────── */
@@ -41,7 +42,7 @@ export function renderTodoMeta() {
 export function renderTodo() {
   if (ui.editing || ui.dragging) { ui.listDirty = true; return; }  // 고치거나 끄는 중이면 미룬다. 지금 그리면 입력 칸이나 끄는 줄이 사라진다
   ui.listDirty = false;
-  clearTimeout(sinkTimer); sinkTimer = 0;
+  clearTimeout(sinkTimer); sinkTimer = 0; sinkIds = [];
   // 목록 안의 버튼에 포커스가 있었으면 다시 그린 뒤 같은 항목의 같은 버튼으로 돌려놓는다(자판으로 쓰는 사람).
   // 고정한 작은 창으로 옮겨 가 있으면 그 창의 문서를 본다
   const active = el.list.ownerDocument.activeElement, f = el.list.contains(active) ? active : null;
@@ -52,24 +53,42 @@ export function renderTodo() {
   if (fid) { const r = rowOf(fid), b = r && (r.querySelector('.' + fcls) || r.querySelector('.chk')); if (b) b.focus({ preventScroll: true }); }
   renderTodoMeta();
 }
-// 다시 그리되, 자리를 옮긴 줄은 원래 자리에서 새 자리로 미끄러지게 한다(움직임 줄이기를 켠 기기에서는 바로 옮긴다)
-export function renderTodoMoving() {
+// 다시 그리되, 자리를 옮긴 줄은 원래 자리에서 새 자리로 미끄러지게 한다(움직임 줄이기를 켠 기기에서는 바로 옮긴다).
+// lifted에 id가 든 줄(완료를 눌렀거나 푼 줄)은 끄는 줄처럼 떠올라서 가고(.sinking), 닿으면 옅은 색이 비쳤다 가신다(.landed).
+// 나머지 줄은 자리만 내준다(.moving). 시간과 모양은 css/tokens.css의 --sink-move, --sink-ease, --land-fade, --row-move.
+// 목록의 보이는 곳 밖으로 가거나 밖에서 오는 줄은 가장자리까지만 움직인다. 목록이 길어도 떠나는 빠르기가 같다
+export function renderTodoMoving(lifted = []) {
   const before = new Map([...el.list.children].map((r) => [r.dataset.id, r.getBoundingClientRect().top]));
   renderTodo();
-  if (ui.listDirty) return;
+  if (ui.listDirty || reducedMotion()) return;
+  const box = el.list.getBoundingClientRect();
   for (const r of el.list.children) {
     const was = before.get(r.dataset.id); if (was == null) continue;
-    const dy = was - r.getBoundingClientRect().top; if (Math.abs(dy) < 1) continue;
-    r.style.transform = `translateY(${dy}px)`; void r.offsetWidth;
-    r.classList.add('moving'); r.style.transform = '';
-    r.addEventListener('transitionend', () => r.classList.remove('moving'), { once: true });
+    const at = r.getBoundingClientRect(), edge = (y) => Math.max(box.top - at.height, Math.min(box.bottom, y));
+    const from = edge(was), to = edge(at.top); if (Math.abs(from - to) < 1) continue;
+    const lift = lifted.includes(r.dataset.id), shown = to === at.top;  // shown: 새 자리가 보이는 곳 안이다
+    r.style.transform = `translateY(${from - at.top}px)`; void r.offsetWidth;
+    r.classList.add(lift ? 'sinking' : 'moving');
+    r.style.transform = shown ? '' : `translateY(${to - at.top}px)`;
+    let guard = 0;
+    const arrive = (e) => {
+      if (e && (e.target !== r || e.propertyName !== 'transform')) return;  // 줄 안의 다른 움직임(동그라미 색 등)이 끝난 것은 지나친다
+      clearTimeout(guard); r.removeEventListener('transitionend', arrive);
+      r.classList.remove('sinking', 'moving'); r.style.transform = '';
+      if (lift && shown) { r.classList.add('landed'); r.addEventListener('animationend', (a) => { if (a.target === r) r.classList.remove('landed'); }); }
+    };
+    r.addEventListener('transitionend', arrive);
+    guard = setTimeout(arrive, TIMING.sinkGuard);
   }
 }
 const rowOf = (id) => el.list.querySelector(`[data-id="${CSS.escape(id)}"]`);
-// 완료를 누른 줄은 TIMING.doneSink 뒤에 묶음 자리로 옮긴다. 그 사이에 또 누르면 마지막 것부터 다시 센다
-let sinkTimer = 0;
-function sinkSoon() { clearTimeout(sinkTimer); sinkTimer = setTimeout(() => { sinkTimer = 0; renderTodoMoving(); }, TIMING.doneSink); }
-export function settleList() { if (sinkTimer) renderTodo(); }  // 옮기기를 기다리는 줄이 있으면 지금 제자리로 보낸다(reorder.js)
+// 완료를 누르거나 푼 줄은 TIMING.doneSink 뒤에 묶음 자리로 옮긴다. 그 사이에 또 누르면 마지막 것부터 다시 세고, 누른 줄들이 함께 간다
+let sinkTimer = 0, sinkIds = [];
+function sinkSoon(id) {
+  clearTimeout(sinkTimer); sinkIds.push(id);
+  sinkTimer = setTimeout(() => { const ids = sinkIds; sinkTimer = 0; sinkIds = []; renderTodoMoving(ids); }, TIMING.doneSink);
+}
+export function settleList() { if (sinkTimer) { sinkIds = []; renderTodo(); } }  // 옮기기를 기다리는 줄이 있으면 지금 제자리로 보낸다(reorder.js)
 
 /* ───────── 추가 ───────── */
 export function addFromInput() {
@@ -78,6 +97,7 @@ export function addFromInput() {
     el.input.focus(); el.input.classList.remove('nudge'); void el.input.offsetWidth; el.input.classList.add('nudge');
     return;
   }
+  if (!roomIn(ui.day)) { showToast(TEXT.todo.full(LIMITS.itemsPerDay)); el.input.focus(); return; }  // 가득 찬 날. 적던 글은 칸에 그대로 둔다
   const it = addItem(ui.day, v.slice(0, LIMITS.itemText));
   if (env.standalone) askToKeep();
   el.input.value = '';
@@ -93,12 +113,12 @@ export function toggleRow(li) {
   const it = findItem(ui.day, li.dataset.id); if (!it) return;
   const wasHold = it.state === ITEM_STATE.HOLD, done = it.state !== ITEM_STATE.DONE;
   setState(ui.day, it.id, done ? ITEM_STATE.DONE : ITEM_STATE.TODO);
-  if (wasHold) renderTodoMoving();
+  if (wasHold) renderTodoMoving([it.id]);
   else {  // 줄을 새로 만들지 않고 그 자리에서 바꾼다. 도장이 찍히는 움직임이 보인 뒤에 묶음 자리로 옮긴다
     li.classList.toggle('done', done);
     li.querySelector('.chk').setAttribute('aria-checked', String(done));
     renderTodoMeta();
-    if (FEATURES.doneLast) sinkSoon();
+    if (FEATURES.doneLast) sinkSoon(it.id);
   }
   if (done) cheerIfAllDone();
 }

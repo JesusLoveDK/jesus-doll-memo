@@ -177,6 +177,10 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 .row .txt { user-select: none; -webkit-user-select: none; }
 .list.sorting .row:not(.dragging), .row.moving { transition: transform var(--row-move) ease; }
 .row.dragging { position: relative; z-index: 2; background: var(--paper); border-radius: 10px; box-shadow: var(--drag-lift); cursor: grabbing; }
+/* 완료한 줄이 내려가기(js/todo.js의 renderTodoMoving): 그 줄은 끄는 줄처럼 떠올라 다른 줄 위로 지나가고, 내려앉으면 옅은 강조색과 그림자가 잠깐 남았다 가신다 */
+.row.sinking { position: relative; z-index: 2; background: var(--paper); border-radius: 10px; box-shadow: var(--drag-lift); transition: transform var(--sink-move) var(--sink-ease); }
+.row.landed { position: relative; z-index: 1; border-radius: 10px; animation: row-land var(--land-fade) ease-out; }
+.row.sinking, .row.moving { pointer-events: none; }  /* 움직이는 동안의 누르기는 받지 않는다. 지나가는 줄이나 밀려 올라오는 줄이 엉뚱하게 눌리지 않게 */
 .chk { position: relative; width: 34px; height: var(--row-h); display: grid; place-items: center; border-radius: 10px; }
 .chk::before {
   content: ""; width: 21px; height: 21px; border-radius: 50%; border: 1.6px solid var(--ink-soft); background: var(--paper);
@@ -379,6 +383,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
 @keyframes hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-9px); } 60% { transform: translateY(0); } 78% { transform: translateY(-4px); } }
 @keyframes float-up { 0% { opacity: 0; transform: translateY(16px) scale(.6) rotate(-18deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) scale(1.1) rotate(22deg); } }
 @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes row-land { from { background-color: var(--accent-soft); box-shadow: var(--drag-lift); } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }

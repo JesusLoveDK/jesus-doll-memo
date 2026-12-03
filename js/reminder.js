@@ -8,12 +8,12 @@
 // 스스로 뜨는 것은 하루에 한 번이다(prefs.remindedOn). 그 뒤에는 할 일 탭의 '지난 할 일 N개 살펴보기'나 설정 창의 '지난 할 일 보기'로 연다.
 // 설정 창에서 '꺼 두기'를 고르면(prefs.autoRemind) 스스로 뜨지 않고, 두 버튼으로만 연다.
 
-import { FEATURES, ITEM_STATE } from './config.js';
+import { FEATURES, ITEM_STATE, LIMITS } from './config.js';
 import { TEXT } from './text.js';
 import { EVT, emit } from './hub.js';
 import { el, h, icon, isTyping } from './dom.js';
 import { now, fmtDay } from './dates.js';
-import { overdueItems, setState, moveItem, addItem, removeItem, restoreItem } from './store.js';
+import { overdueItems, roomIn, setState, moveItem, addItem, removeItem, restoreItem } from './store.js';
 import { prefs, savePrefs, ui } from './state.js';
 import { showToast } from './toast.js';
 
@@ -96,13 +96,16 @@ export function remindHold(li) {
 }
 export function remindToday(li) {
   const { day, id } = li.dataset, to = ui.today;
+  if (!roomIn(to)) { showToast(TEXT.todo.full(LIMITS.itemsPerDay)); return; }  // 오늘이 가득 찼다. 옮기지 않고 그 날에 둔다
   const moved = moveItem(day, id, to); if (!moved) return;
   afterChoice(li, TEXT.remind.movedToday, () => { removeItem(to, moved.to.id); restoreItem(day, moved.from); });
 }
-// 지난 할 일을 모두 오늘로 옮긴다. 알림 기능을 껐을 때는 할 일 탭의 버튼이 바로 이 함수를 부른다
+// 지난 할 일을 모두 오늘로 옮긴다. 알림 기능을 껐을 때는 할 일 탭의 버튼이 바로 이 함수를 부른다.
+// 오늘에 남은 자리만큼만 옮기고(오래된 날부터), 나머지는 지난 할 일로 그 날에 남는다
 export function carryAllToToday() {
-  const list = overdueItems(ui.today); if (!list.length) return;
-  const to = ui.today, moved = []; let order = now();
+  const all = overdueItems(ui.today); if (!all.length) return;
+  const to = ui.today, list = all.slice(0, roomIn(to)), moved = []; let order = now();
+  if (!list.length) { showToast(TEXT.todo.full(LIMITS.itemsPerDay)); return; }
   for (const [day, it] of list) { removeItem(day, it.id); moved.push([day, it, addItem(to, it.text, order++).id]); }
   emit(EVT.RENDER);
   showToast(TEXT.todo.carried(list.length), {
