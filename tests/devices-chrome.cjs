@@ -60,8 +60,13 @@ const boot = async (page) => { await page.waitForFunction(() => !document.getEle
       // 완료: 도장이 찍히고 아래로 내려간다
       await hit(page.locator('#todo-list .row', { hasText: '장보기' }).locator('.chk')); await page.waitForTimeout(SINK);
       check('완료한 줄이 아래로 내려간다', (await rows()) === '말씀 읽기 | 안부 전화 | 장보기✓', await rows());
-      // 터치 기기에서는 고치기·지우기 버튼이 늘 보여야 한다(마우스를 올릴 수 없다)
-      if (touch) check('고치기·지우기 버튼이 보인다', await page.evaluate(() => [...document.querySelectorAll('#todo-list .row .ico')].every((b) => { const c = getComputedStyle(b), r = b.getBoundingClientRect(); return Number(c.opacity) > 0.3 && c.visibility === 'visible' && r.width >= 24 && r.height >= 24; })));
+      // 고치기·지우기 버튼은 어느 기기에서나, 줄을 누르거나 마우스를 올리지 않아도 늘 보여야 한다.
+      // 마우스가 있는 기기에서 줄에 올렸을 때만 보이게 했던 때에는, 터치 화면이면서 올릴 수 있다고 알리는 기기에서
+      // 줄을 눌러야 버튼이 나타났고 그 누르기가 완료 표시를 바꿨다. 그런 기기는 여기서 흉내 낼 수 없어서,
+      // 같은 조건(hover: hover)인 컴퓨터에서 마우스를 줄 밖에 둔 채로 본다
+      if (!touch) { await page.mouse.move(1, 1); await page.waitForTimeout(80); }
+      const shown = await page.evaluate(() => [...document.querySelectorAll('#todo-list .row .ico')].map((b) => { const c = getComputedStyle(b), r = b.getBoundingClientRect(); return { act: b.dataset.act, ok: Number(c.opacity) > 0.5 && c.visibility === 'visible' && c.display !== 'none' && r.width >= 24 && r.height >= 24, opacity: c.opacity }; }));
+      check('고치기·지우기 버튼이 누르거나 올리지 않아도 보인다', shown.length === 6 && shown.every((b) => b.ok), shown.filter((b) => !b.ok).map((b) => `${b.act} ${b.opacity}`).join(', ') || `버튼 ${shown.length}개`);
       await hit(page.locator('#todo-list .row', { hasText: '안부 전화' }).locator('[data-act="edit"]')); await page.waitForTimeout(150);
       await page.locator('.txt-edit').fill('안부 전화하기'); await page.locator('.txt-edit').press('Enter'); await page.waitForTimeout(200);
       check('고친 글이 남는다', (await rows()) === '말씀 읽기 | 안부 전화하기 | 장보기✓', await rows());
