@@ -5,10 +5,10 @@
 //   → EVT.DATA → persist.js가 저장을 예약, sync.js가 계정에 보내기를 예약
 //   → 화면 모듈이 다시 그림(여러 곳이 바뀌면 EVT.RENDER → nav.js의 render)
 
-import { FEATURES, ITEM_STATE, TAB, POP, KEYS, LIMITS, TIMING } from './config.js';
-import { $, desk, app, el } from './dom.js';
+import { FEATURES, ITEM_STATE, TAB, POP, KEYS, LIMITS, TIMING, KEYBOARD } from './config.js';
+import { $, desk, app, el, focusInput } from './dom.js';
 import { LS } from './storage.js';
-import { touchOnly, isIOS, openedFromFile } from './device.js';
+import { touchOnly, isIOS, softKeyboard, openedFromFile } from './device.js';
 import { now, DAY_RE, keyOf, addDays, fmtDay, easter, churchDays, feastOf, krDays } from './dates.js';
 import { runtimeReady } from './claude.js';
 import { store, cleanDay, mergeDay, sig, overdueItems, addItem, removeItem, restoreItem, setState, placeItem, listOrder } from './store.js';
@@ -67,7 +67,7 @@ app.addEventListener('click', (e) => {
       if (twice) setTab(TAB.TODO);
       break;
     }
-    case 'open-day': setTab(TAB.TODO); renderTodo(); el.input.focus(); break;
+    case 'open-day': setTab(TAB.TODO); renderTodo(); focusInput(); break;
     // 알림 띠, 설정 창, 고정
     case 'toast-act': runToastAction(); break;
     case 'settings': togglePop(POP.SETTINGS); break;
@@ -128,9 +128,35 @@ window.addEventListener('appinstalled', () => { env.installEvt = null; });
 /* ───────── 시작 ───────── */
 desk.dataset.theme = prefs.theme;
 applyArt();
-desk.classList.toggle('no-pin', touchOnly());  // 손가락만 쓰는 휴대폰과 태블릿에는 '항상 위'가 없어 고정 버튼을 숨긴다
+desk.classList.toggle('no-pin', touchOnly() || softKeyboard());  // 휴대폰과 태블릿에는 '항상 위'가 없어 고정 버튼을 숨긴다. 마우스가 있다고 알리는 휴대폰도 운영체제로 가려낸다
 if (isIOS()) {  // 아이폰: 자판이 내려간 뒤 화면이 밀려 올라간 채 남는 것을 되돌린다
   document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) window.scrollTo(0, 0); }, TIMING.iosScrollFix));
+}
+if (softKeyboard()) {  // 화면 자판을 쓰는 휴대폰과 태블릿
+  const typingIn = () => { const a = document.activeElement; return a && a.matches && a.matches('input[type="text"], textarea') ? a : null; };
+  // 종이 안의 글 칸에 커서가 있는 동안 .typing을 붙여 둔다. 자판이 올라와 창이 낮아지면 위쪽 그림을 접는 데 쓴다(css/app.css의 '화면 자판이 올라왔을 때').
+  // 커서가 빠졌을 때는 바로 떼지 않고 누르기가 끝난 뒤에 뗀다
+  const inPaper = (n) => !!n && !!n.matches && n.matches('.paper input[type="text"], .paper textarea');
+  let typingTimer = 0;
+  document.addEventListener('focusin', (e) => { if (inPaper(e.target)) { clearTimeout(typingTimer); desk.classList.add('typing'); } });
+  document.addEventListener('focusout', (e) => { if (inPaper(e.target)) { clearTimeout(typingTimer); typingTimer = setTimeout(() => { if (!inPaper(document.activeElement)) desk.classList.remove('typing'); }, TIMING.typingEnd); } });
+  // 자판이 오르내리면 창의 높이가 바뀐다(index.html의 interactive-widget=resizes-content). 아이폰은 창의 높이가 바뀌지 않아 여기에 걸리지 않는다.
+  //   올라왔을 때: .kb-up을 붙인다. 고치던 줄이 낮아진 목록 밖으로 나갔으면 안으로 굴린다
+  //   내려갔을 때: .kb-up을 떼고 글 칸에서 커서도 뺀다. 안드로이드는 자판만 내리고 커서를 남겨 두는데,
+  //                그러면 알림 창을 닫거나 다른 앱에 다녀올 때마다 자판이 다시 올라온다
+  let lastW = window.innerWidth, lastH = window.innerHeight, fullH = lastH;  // fullH: 이 방향에서 창이 가장 높았을 때(자판이 없을 때)
+  window.addEventListener('resize', () => {
+    const grew = window.innerHeight - lastH, turned = window.innerWidth !== lastW;  // 폭까지 바뀌었으면 화면을 돌린 것이다
+    lastW = window.innerWidth; lastH = window.innerHeight;
+    fullH = turned ? lastH : Math.max(fullH, lastH);
+    desk.classList.toggle('kb-up', fullH - lastH >= KEYBOARD.minHeight);
+    const a = typingIn(); if (!a || turned) return;
+    if (grew >= KEYBOARD.minHeight) { a.blur(); return; }
+    const row = grew < 0 && a.closest('.row');
+    if (row) { const r = row.getBoundingClientRect(), b = el.list.getBoundingClientRect(); if (r.bottom > b.bottom) el.list.scrollTop += r.bottom - b.bottom; else if (r.top < b.top) el.list.scrollTop -= b.top - r.top; }
+  });
+  // 앱을 떠날 때도 커서를 뺀다. 돌아왔을 때 자판이 먼저 올라와 화면을 가리지 않게
+  document.addEventListener('visibilitychange', () => { const a = document.visibilityState === 'hidden' && typingIn(); if (a) a.blur(); });
 }
 el.input.maxLength = LIMITS.itemText; el.memo.maxLength = LIMITS.memoText;  // 글자 수 제한은 js/config.js의 값을 따른다
 Object.assign(store, loadLocal(getNamespace()));

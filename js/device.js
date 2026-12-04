@@ -4,6 +4,9 @@ const mq = (q) => { try { return window.matchMedia(q).matches; } catch { return 
 
 export const touchOnly = () => mq('(pointer: coarse)') && !mq('(any-pointer: fine)');  // 마우스 없이 손가락만 쓰는 휴대폰·태블릿
 export const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// 화면 자판을 쓰는 휴대폰과 태블릿. 포인터 종류(touchOnly)가 아니라 운영체제로 가린다:
+// 터치 화면이면서 마우스가 있다고 알리는 휴대폰이 있다(2026-12-03, 사용자의 안드로이드에서 touchOnly가 거짓이었다)
+export const softKeyboard = () => isIOS() || /Android/i.test(navigator.userAgent);
 export const isSafari = () => /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 export const isFirefox = () => /Firefox\//.test(navigator.userAgent);
 export const isMac = () => /Mac/.test(navigator.platform);

@@ -48,6 +48,19 @@ body:has(.desk[data-boot]) { background: var(--paper); } /* 그동안은 종이 
   .desk { padding: 0 var(--desk-gap-x); }
   .pad { max-height: none; border-radius: 0; }
 }
+/* ── 화면 자판이 올라왔을 때(휴대폰) ──
+   index.html의 viewport에 interactive-widget=resizes-content를 적어 두어, 안드로이드에서는 자판이 올라오면 창의 높이가 그만큼 줄어든다
+   (적지 않으면 창은 그대로이고 브라우저가 화면을 밀어 올려, 목록이 화면 밖으로 나가고 입력 칸만 보인다).
+   남은 높이가 낮으면 위쪽 그림을 접어 목록과 입력 칸이 자판 위에 함께 보이게 한다. 자판이 내려가 창이 다시 높아지면 그림이 돌아온다.
+   두 표시가 모두 붙었을 때만 접는다. 둘 다 js/main.js가 화면 자판을 쓰는 휴대폰과 태블릿에서만 붙인다.
+     .kb-up   자판이 올라와 창이 낮아졌다(가장 높았을 때보다 KEYBOARD.minHeight 넘게 낮다). 눕힌 휴대폰처럼 본디 낮은 화면은 해당하지 않는다
+     .typing  종이 안의 글 칸(할 일 입력, 고치는 칸, 메모지)에 커서가 있다. 설정 창의 글 칸은 해당하지 않는다(설정 창이 그림의 버튼 아래에 붙어 있다)
+   :focus를 바로 쓰지 않는 까닭: 쓰다가 완료 동그라미나 탭을 누르면 누르는 도중에 커서가 빠진다. 그 순간 그림이 돌아와 줄이 밀리면 누르기가 빗나간다.
+   그래서 커서가 빠진 뒤 잠깐(TIMING.typingEnd) 뒤에 .typing을 뗀다. 컴퓨터에는 두 표시가 붙지 않아 낮은 창에서도 접지 않는다 */
+@media (max-height: 480px) {
+  .desk.kb-up.typing .scene { display: none; }
+  .desk.kb-up.typing .paper { margin-top: max(var(--paper-gap), env(safe-area-inset-top)); }
+}
 
 /* ── 떠 있는 작은 창(사이트판에서 고정했을 때, 크롬·엣지) ──
    창의 크기가 어떻든 메모지가 창을 가득 채운다. 창을 키워도 메모지 둘레에 바탕이 남지 않는다. 제목 표시줄은 브라우저가 그리는 것이라 없앨 수 없다 */

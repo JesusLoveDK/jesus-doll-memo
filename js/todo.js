@@ -4,7 +4,7 @@
 import { FEATURES, ITEM_STATE, LIMITS, TIMING } from './config.js';
 import { TEXT } from './text.js';
 import { EVT, emit } from './hub.js';
-import { app, el, h, icon } from './dom.js';
+import { app, el, h, icon, focusInput } from './dom.js';
 import { fmtDay } from './dates.js';
 import { itemsOf, listOrder, findItem, countState, roomIn, overdueItems, addItem, setState, setText, removeItem, restoreItem } from './store.js';
 import { askToKeep } from './persist.js';
@@ -145,7 +145,7 @@ export function deleteRow(li) {
   const it = removeItem(key, id); if (!it) return;
   renderTodo();
   const next = el.list.children[Math.min(Math.max(at, 0), el.list.children.length - 1)];
-  (next ? next.querySelector('.chk') : el.input).focus();
+  if (next) next.querySelector('.chk').focus(); else focusInput();
   showToast(TEXT.todo.deleted, { label: TEXT.undo, fn: () => { restoreItem(key, it); emit(EVT.RENDER); } });
 }
 
@@ -161,7 +161,7 @@ export function startEdit(row) {
   li.querySelector('.txt').replaceWith(inp);
   inp.focus(); inp.select();
   inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); finishEdit(true); el.input.focus(); }  // 한글을 조합하는 중의 Enter는 넘긴다
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); finishEdit(true); focusInput(); }  // 한글을 조합하는 중의 Enter는 넘긴다
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finishEdit(false); }
   });
   inp.addEventListener('blur', () => finishEdit(true));

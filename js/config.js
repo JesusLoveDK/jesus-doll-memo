@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-03.7',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-03.8',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -101,6 +101,7 @@ export const TIMING = Object.freeze({
   resumeWindow: 20000,  // 설치한 Claude 앱이 창을 다시 만들 때, 이 시간 안이면 보던 자리로 돌아간다
   memoQuiet: 5000,      // 메모를 치는 중에는 다른 기기의 메모를 이만큼 쉰 뒤에 받는다
   iosScrollFix: 80,     // 아이폰: 자판이 내려간 뒤 화면 위치를 되돌리기까지
+  typingEnd: 400,       // 휴대폰: 글 칸에서 커서가 빠진 뒤 접어 둔 위쪽 그림을 되돌리기까지. 누르는 도중에 화면이 밀리지 않게 누르기가 끝난 뒤로 미룬다
   updateQuiet: 10000,   // 새 판으로 스스로 새로 고친 뒤 이 시간 안에는 다시 새로 고치지 않는다
   runtimePoll: 150,     // Claude 런타임이 붙었는지 확인하는 간격
   runtimeTries: 20,     // 그 확인의 횟수
@@ -118,6 +119,11 @@ export const TIMING = Object.freeze({
   listenRetry: 15000,   // 연결이 끊겼을 때 다시 여는 간격(횟수만큼 곱한다)
   listenRetries: 3,     // 다시 여는 횟수
   diagTapWindow: 3000,  // 판 번호를 이 시간 안에 LIMITS.diagTaps번 누르면 진단 정보 창이 열린다
+});
+
+/* ───────── 화면 자판(휴대폰과 태블릿) ───────── */
+export const KEYBOARD = Object.freeze({
+  minHeight: 150,  // 화면 자판의 가장 낮은 높이(px). 창이 가장 높았을 때보다 이만큼 넘게 낮으면 자판이 올라온 것으로 보고, 한 번에 이만큼 넘게 높아지면 자판이 내려간 것으로 본다. 주소창이 접히고 펴질 때(60px 안팎)와 가리는 값
 });
 
 /* ───────── 할 일 끌어 옮기기(js/reorder.js) ───────── */

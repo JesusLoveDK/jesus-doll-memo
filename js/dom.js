@@ -1,6 +1,8 @@
 // 화면 요소를 찾고 만드는 도우미. 다른 모듈은 요소를 여기서 가져다 쓴다.
 // 여기의 id는 index.html의 id와 같아야 한다.
 
+import { softKeyboard } from './device.js';
+
 export const $ = (id) => document.getElementById(id);
 export const desk = $('desk');          // 바탕과 메모지 전체. 고정하면 이 요소가 통째로 작은 창으로 옮겨 간다
 export const app = $('app');            // 메모지(.pad)
@@ -53,3 +55,7 @@ export const isTyping = () => { const a = activeEl(); return !!a && /^(INPUT|TEX
 
 // css/tokens.css의 값을 숫자로 읽는다. cssPx('--float-w') → 384
 export const cssPx = (name) => parseFloat(getComputedStyle(desk).getPropertyValue(name)) || 0;
+
+// 할 일 입력 칸으로 커서를 보낸다. 줄을 지우거나 알림 장을 닫은 뒤처럼, 사람이 칸을 누르지 않았는데 커서를 옮겨 줄 때 쓴다.
+// 화면 자판을 쓰는 기기에서는 보내지 않는다. 커서가 가면 자판이 올라와 화면의 절반을 가리기 때문이다. 그런 기기에서는 칸을 직접 눌렀을 때만 자판이 올라온다
+export function focusInput() { if (!softKeyboard()) el.input.focus(); }

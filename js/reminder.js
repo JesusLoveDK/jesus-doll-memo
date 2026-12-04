@@ -11,7 +11,7 @@
 import { FEATURES, ITEM_STATE, LIMITS } from './config.js';
 import { TEXT } from './text.js';
 import { EVT, emit } from './hub.js';
-import { el, h, icon, isTyping } from './dom.js';
+import { el, h, icon, isTyping, focusInput } from './dom.js';
 import { now, fmtDay } from './dates.js';
 import { overdueItems, roomIn, setState, moveItem, addItem, removeItem, restoreItem } from './store.js';
 import { prefs, savePrefs, ui } from './state.js';
@@ -33,7 +33,7 @@ export function closeReminder(refocus) {
   ui.reminder = false;
   prefs.remindedOn = ui.today; savePrefs();  // 오늘은 보았다. 닫은 뒤에는 오늘 다시 스스로 뜨지 않는다
   el.remind.hidden = true; setBehind(false);
-  if (refocus) (el.carry.hidden ? el.input : el.carry).focus();
+  if (refocus) { if (el.carry.hidden) focusInput(); else el.carry.focus(); }
 }
 // 시작할 때, 날짜가 바뀔 때, 계정의 내용을 처음 받았을 때 부른다. 지난 할 일이 있고 오늘 아직 알리지 않았으면 연다
 export function maybeRemind() {
