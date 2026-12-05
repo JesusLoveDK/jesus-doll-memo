@@ -84,9 +84,10 @@ const count = (page) => page.evaluate(() => document.querySelectorAll('#todo-lis
   }
 
   /* ── 2. 깨진 저장 내용 ── */
-  for (const [name, data, ui] of [['글자 덩어리', '<<<not json>>>', '{{{'], ['모양이 틀린 값', '{"days":[1,2,3],"memo":7}', '"문자열"'], ['엉뚱한 항목', '{"days":{"2026-12-03":{"items":[null,5,{"id":7},{"id":"ok1","text":"살아남는 일","c":"x","t":null}],"del":"x","u":"y"},"아무거나":{"items":[]}},"memo":{"text":123}}', '{"theme":"없는테마","pin":"yes","autoRemind":3}'], ['null', 'null', 'null']]) {
+  for (const [name, data, ui] of [['글자 덩어리', '<<<not json>>>', '{{{'], ['모양이 틀린 값', '{"days":[1,2,3],"memo":7}', '"문자열"'], ['엉뚱한 항목', '{"days":{"오늘":{"items":[null,5,{"id":7},{"id":"ok1","text":"살아남는 일","c":"x","t":null}],"del":"x","u":"y"},"아무거나":{"items":[]}},"memo":{"text":123}}', '{"theme":"없는테마","pin":"yes","autoRemind":3}'], ['null', 'null', 'null']]) {
     const { ctx, page } = await open(server.url);
-    await page.evaluate(([d, u]) => { localStorage.setItem('jdm:data:v1:local', d); localStorage.setItem('jdm:ui:v1', u); const k = Object.keys(localStorage).find((x) => x.startsWith('jdm:data')); if (k) localStorage.setItem(k, d); }, [data, ui]);
+    // '오늘' 자리에는 점검하는 날의 날짜를 넣는다. 날짜를 박아 두면 다음 날부터는 지난 할 일 알림이 떠서 입력을 가린다(2026-12-04에 그렇게 어긋났다)
+    await page.evaluate(([d, u]) => { d = d.replace('"오늘"', JSON.stringify(window.__jdm.fn.keyOf(new Date()))); localStorage.setItem('jdm:data:v1:local', d); localStorage.setItem('jdm:ui:v1', u); const k = Object.keys(localStorage).find((x) => x.startsWith('jdm:data')); if (k) localStorage.setItem(k, d); }, [data, ui]);
     const errs = problems.length;
     await page.reload(); await boot(page);
     await page.evaluate(() => { const f = window.__jdm.fn; f.gotoDay(f.keyOf(new Date())); f.setTab('todo'); });

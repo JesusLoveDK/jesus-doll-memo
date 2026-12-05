@@ -2,7 +2,11 @@
    창이 좁거나 낮을 때 배치를 바꾸는 기준(480px, 600px, 560px, 700px)은 @media에 변수를 쓸 수 없어 숫자로 적는다. */
 
 :root {
-  color-scheme: light;
+  /* 이 메모지는 밝은 화면 하나뿐이다. 'only'가 빠지면 휴대폰이 다크 모드나 절전 모드일 때 브라우저가 종이와 배경을
+     제멋대로 어둡게 칠한다(크롬의 '사이트를 어둡게', 삼성 인터넷의 다크 모드). 짝이 되는 선언이 두 곳에 더 있다:
+     index.html의 color-scheme 메타와 이 파일 아래쪽의 @media (prefers-color-scheme: dark) */
+  color-scheme: light;       /* 'only'를 모르는 오래된 브라우저는 이 줄을 쓴다 */
+  color-scheme: only light;
 
   /* ── 글꼴 ── */
   --font-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;      /* 제목과 버튼 */
@@ -100,6 +104,11 @@
 /* 낮은 창: 천장을 줄여 목록이 들어갈 자리를 지킨다 */
 @media (max-height: 560px) {
   :root { --ceiling: 8px; }
+}
+/* 다크 모드인 기기: 색은 하나도 바꾸지 않고 같은 선언을 되풀이한다. 삼성 인터넷은 이런 규칙이 있는 페이지를
+   '다크 모드를 스스로 챙기는 페이지'로 보고 제 어둡게 칠하기를 멈춘다고 알려져 있다(삼성 휴대폰에서만 확인할 수 있다) */
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: only light; }
 }
 
 /* ── 눈 오는 날 테마 ── */
