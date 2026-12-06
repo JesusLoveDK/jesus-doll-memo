@@ -2,6 +2,7 @@
 //   인형을 한 번 누르면 뛰고 잠시 뒤 '언제나 함께, 임마누엘'이 뜨는지, 다시 누르면 다른 한마디가 뜨는지
 //   연달아 세 번 누르면 인형 이야기 카드가 열리는지, 설정 창의 '이야기 보기'로도 열리는지, 닫는 방법(닫기, Esc)과 포커스
 //   어린 양과 십자가의 한마디, 부활절과 성탄절의 한마디, 모두 마쳤을 때와 빈 화면의 글귀
+//   화면 글귀에 '수고'가 없는지, 메모지에 안내 글이 없는지, 인형이 눈을 깜빡이지 않는지
 //   카드가 좁고 낮은 화면에 들어오는지, '키링 보러 가기'가 주소를 적었을 때만 보이는지, FEATURES.story를 껐을 때
 //   이름이 드러나지 않는지(크레딧은 '1호 팬'까지만)
 //
@@ -128,12 +129,18 @@ const crossPoint = (page) => page.evaluate(() => { const b = [...document.queryS
     const words = await page.evaluate(() => ({ empty: document.getElementById('empty-title').textContent, sub: document.querySelector('.empty-sub').textContent, ph: document.getElementById('todo-input').placeholder, hint: document.querySelector('#remind .remind-hint').textContent }));
     check('빈 화면과 입력 칸의 글귀', words.empty === '오늘도 함께 걸어요' && words.ph === '할 일을 적어 보세요' && words.sub.includes('Enter'), JSON.stringify(words));
     check('지난 할 일 알림의 글귀', words.hint.startsWith('괜찮아요, 담대하게 오늘 다시 시작해요.'), words.hint);
+    // '수고'는 윗사람이 아랫사람에게 하는 말이라 화면 글귀에 쓰지 않는다(설명하는 주석은 빼고 본다)
+    const shown = fs.readFileSync(path.join(__dirname, '..', 'js', 'text.js'), 'utf8').replace(/\/\/.*$/gm, '') + fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    check("화면 글귀에 '수고'가 없다", !shown.includes('수고'));
+    const quiet = await page.evaluate(() => ({ memo: document.getElementById('memo-text').placeholder, loops: document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.effect.target && a.effect.target.closest('.doll-wrap')).length }));
+    check('메모지에는 안내 글이 없다(빈 종이)', quiet.memo === '', JSON.stringify(quiet.memo));
+    check('인형은 눈을 깜빡이지 않는다(저절로 되풀이되는 움직임이 없다)', quiet.loops === 0, String(quiet.loops));
     await page.evaluate(() => { const f = window.__jdm.fn; f.gotoDay(f.addDays(f.keyOf(new Date()), 1)); }); await page.waitForTimeout(100);
     check('다른 날의 빈 화면', (await page.textContent('#empty-title')) === '이 날의 할 일을 적어 보세요', await page.textContent('#empty-title'));
     await page.evaluate(() => { const f = window.__jdm.fn; f.gotoDay(f.keyOf(new Date())); });
     await page.locator('#todo-input').fill('말씀 읽기'); await page.locator('#todo-input').press('Enter'); await page.waitForTimeout(150);
     await page.locator('#todo-list .row .chk').click(); await page.waitForTimeout(200);
-    check('모두 마치면 인형이 뛰고 한마디를 건넨다', (await toast(page)) === '오늘도 수고했어요. 모두 마쳤어요' && await page.evaluate(() => document.getElementById('app').classList.contains('cheering')), await toast(page));
+    check('모두 마치면 인형이 뛰고 한마디를 건넨다', (await toast(page)) === '할 일을 모두 마쳤어요' && await page.evaluate(() => document.getElementById('app').classList.contains('cheering')), await toast(page));
     await page.waitForTimeout(SINK); await hideToast(page);
 
     /* ── 6. 지난 할 일 알림 위에 열렸다 닫힐 때 ── */

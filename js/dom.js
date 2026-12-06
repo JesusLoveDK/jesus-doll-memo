@@ -12,10 +12,10 @@ export const el = {
   tabList: app.querySelector('.tabs'),
   panels: { todo: $('panel-todo'), cal: $('panel-cal'), memo: $('panel-memo') },
   // 할 일 탭
-  todoTitle: $('todo-title'), todoCount: $('todo-count'), todoBar: $('todo-bar'),
+  todoTitle: $('todo-title'), todoToday: $('todo-today'), todoCount: $('todo-count'), todoBar: $('todo-bar'),
   carry: $('carry-btn'), list: $('todo-list'), empty: $('todo-empty'), emptyTitle: $('empty-title'), input: $('todo-input'),
   // 달력 탭
-  calTitle: $('cal-title'), calGrid: $('cal-grid'), sumDay: $('sum-day'), sumInfo: $('sum-info'),
+  calTitle: $('cal-title'), calToday: $('cal-today'), calGrid: $('cal-grid'), sumDay: $('sum-day'), sumInfo: $('sum-info'),
   // 메모지 탭
   memo: $('memo-text'), memoState: $('memo-state'),
   // 지난 할 일 알림
@@ -58,4 +58,6 @@ export const cssPx = (name) => parseFloat(getComputedStyle(desk).getPropertyValu
 
 // 할 일 입력 칸으로 커서를 보낸다. 줄을 지우거나 알림 장을 닫은 뒤처럼, 사람이 칸을 누르지 않았는데 커서를 옮겨 줄 때 쓴다.
 // 화면 자판을 쓰는 기기에서는 보내지 않는다. 커서가 가면 자판이 올라와 화면의 절반을 가리기 때문이다. 그런 기기에서는 칸을 직접 눌렀을 때만 자판이 올라온다
+// '오늘' 버튼에 지금 오늘을 보고 있는지 적는다. css/app.css가 이 표시가 있을 때만 버튼에 색을 채운다
+export function markToday(btn, on) { if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current'); }
 export function focusInput() { if (!softKeyboard()) el.input.focus(); }

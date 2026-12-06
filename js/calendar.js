@@ -2,7 +2,7 @@
 
 import { ITEM_STATE } from './config.js';
 import { TEXT } from './text.js';
-import { el, h, icon, activeEl } from './dom.js';
+import { el, h, icon, activeEl, markToday } from './dom.js';
 import { pad2, fmtDay, feastOf, krDayOf } from './dates.js';
 import { itemsOf, countState } from './store.js';
 import { ui } from './state.js';
@@ -17,6 +17,7 @@ function dayMarks(key) {
 export function renderCal() {
   const [y, m] = ui.month.split('-').map(Number);
   el.calTitle.textContent = TEXT.date.month(y, m);
+  markToday(el.calToday, ui.day === ui.today && ui.month === ui.today.slice(0, 7));  // 오늘을 골랐고 오늘이 든 달을 펼쳤을 때
   const offset = new Date(y, m - 1, 1).getDay(), count = new Date(y, m, 0).getDate();  // 1일의 요일, 그 달의 날수
   const hadFocus = el.calGrid.contains(activeEl());
   const cells = [];

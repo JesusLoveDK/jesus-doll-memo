@@ -14,7 +14,7 @@ export const TEXT = Object.freeze({
     count: (done, total, hold) => `완료 ${done} / ${total}` + (hold ? ` (보류 ${hold})` : ''),
     emptyToday: '오늘도 함께 걸어요',
     emptyOther: '이 날의 할 일을 적어 보세요',
-    allDone: '오늘도 수고했어요. 모두 마쳤어요',   // 그날의 할 일을 모두 마쳤을 때(인형이 뛰면서)
+    allDone: '할 일을 모두 마쳤어요',   // 그날의 할 일을 모두 마쳤을 때(인형이 뛰면서). '수고'는 윗사람이 아랫사람에게 하는 말이라 쓰지 않는다
     overdue: (n) => `지난 할 일 ${n}개 살펴보기`,        // 지난 할 일 알림을 여는 버튼
     carry: (n) => `지난 할 일 ${n}개 오늘로 가져오기`,   // 알림 기능을 껐을 때의 버튼
     carried: (n) => `지난 할 일 ${n}개를 오늘로 가져왔어요`,

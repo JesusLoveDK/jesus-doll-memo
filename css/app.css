@@ -116,7 +116,6 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 .desk:not([data-theme="snow"]) .acc-snow,
 .desk:not([data-theme="snow"]) .acc-scarf,
 .desk:not([data-theme="xmas"]) .acc-ribbon { display: none; }
-.eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.4s infinite; }
 .doll-wrap.bounce, .doll-wrap.bounce + .hands, .pad.cheering .doll-wrap, .pad.cheering .hands { animation: hop .7s cubic-bezier(.3, 1.5, .6, 1); }
 .cheer { position: absolute; left: calc(var(--doll-x) + var(--doll-w)); top: calc(var(--ceiling) + 4px); width: 64px; height: 44px; pointer-events: none; z-index: 4; }
 .cheer svg { position: absolute; top: 14px; width: 15px; height: 15px; opacity: 0; color: var(--sash); }
@@ -167,8 +166,10 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 }
 .nav-btn svg { width: 14px; height: 14px; }
 .nav-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
-.nav-btn.today { padding: 0 10px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.nav-btn.today:hover { color: var(--on-accent); filter: brightness(1.1); }
+/* '오늘' 버튼. 오늘을 보고 있을 때만 색을 채운다(고른 탭, 달력의 오늘 칸과 같은 '지금 여기' 표시. 눌러도 달라지는 것이 없어 손가락 모양을 뺀다).
+   다른 날이나 다른 달을 볼 때는 화살표와 같은 모양이고 누르면 오늘로 온다. 글자는 흐리지 않게 해서 꺼진 버튼으로 보이지 않게 한다 */
+.nav-btn.today { padding: 0 10px; color: var(--ink); }
+.nav-btn.today[aria-current="true"], .nav-btn.today[aria-current="true"]:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); cursor: default; }
 
 /* ── 할 일 ── */
 .prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: var(--text-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
@@ -241,7 +242,7 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
   background: var(--paper); font-size: var(--text-input); outline: none;
 }
 .add input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.add input::placeholder, #memo-text::placeholder { color: var(--ink-soft); opacity: .85; }
+.add input::placeholder { color: var(--ink-soft); opacity: .85; }
 .add input.nudge { animation: nudge .28s ease; }
 .btn {
   position: relative; flex: none; height: var(--btn-h); padding: 0 16px; border-radius: 12px;
@@ -406,7 +407,6 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
 .pip-holder .btn { background: #2F6B4F; }
 
 /* ── 움직임 ── */
-@keyframes blink { 0%, 95.5%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.12); } }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-9px); } 60% { transform: translateY(0); } 78% { transform: translateY(-4px); } }
 @keyframes float-up { 0% { opacity: 0; transform: translateY(16px) scale(.6) rotate(-18deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) scale(1.1) rotate(22deg); } }
 @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }

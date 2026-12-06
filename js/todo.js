@@ -4,7 +4,7 @@
 import { FEATURES, ITEM_STATE, LIMITS, TIMING } from './config.js';
 import { TEXT } from './text.js';
 import { EVT, emit } from './hub.js';
-import { app, el, h, icon, focusInput } from './dom.js';
+import { app, el, h, icon, focusInput, markToday } from './dom.js';
 import { fmtDay } from './dates.js';
 import { itemsOf, listOrder, findItem, countState, roomIn, overdueItems, addItem, setState, setText, removeItem, restoreItem } from './store.js';
 import { askToKeep } from './persist.js';
@@ -31,6 +31,7 @@ function rowEl(it) {
 export function renderTodoMeta() {
   const items = itemsOf(ui.day), done = countState(items, ITEM_STATE.DONE), hold = countState(items, ITEM_STATE.HOLD);
   el.todoTitle.textContent = fmtDay(ui.day);
+  markToday(el.todoToday, ui.day === ui.today);
   el.todoCount.textContent = TEXT.todo.count(done, items.length, hold);
   el.todoBar.style.width = items.length ? `${(done / items.length) * 100}%` : '0%';
   el.list.hidden = items.length === 0; el.empty.hidden = items.length > 0;

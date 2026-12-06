@@ -297,7 +297,7 @@ try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem(
         <h2 class="title" id="todo-title"></h2>
         <div class="nav">
           <button type="button" class="nav-btn" data-act="day-prev" aria-label="이전 날"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-left"/></svg></button>
-          <button type="button" class="nav-btn today" data-act="day-today">오늘</button>
+          <button type="button" class="nav-btn today" id="todo-today" data-act="day-today">오늘</button>
           <button type="button" class="nav-btn" data-act="day-next" aria-label="다음 날"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-right"/></svg></button>
         </div>
       </div>
@@ -323,7 +323,7 @@ try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem(
         <h2 class="title" id="cal-title"></h2>
         <div class="nav">
           <button type="button" class="nav-btn" data-act="month-prev" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-left"/></svg></button>
-          <button type="button" class="nav-btn today" data-act="day-today">오늘</button>
+          <button type="button" class="nav-btn today" id="cal-today" data-act="day-today">오늘</button>
           <button type="button" class="nav-btn" data-act="month-next" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-right"/></svg></button>
         </div>
       </div>
@@ -341,7 +341,7 @@ try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem(
     <div class="panel" id="panel-memo" role="tabpanel" aria-labelledby="tab-memo" hidden>
       <div class="memo-wrap">
         <label class="sr" for="memo-text">메모</label>
-        <textarea id="memo-text" maxlength="50000" spellcheck="false" placeholder="떠오르는 것을 적어 두세요. 쓰는 대로 저장돼요."></textarea>
+        <textarea id="memo-text" maxlength="50000" spellcheck="false"></textarea>
         <svg class="memo-art art-meadow" viewBox="0 0 76 48" aria-hidden="true">
           <g fill="none" stroke="#7DB57A" stroke-width="1.8" stroke-linecap="round">
             <path d="M20 48c0-10-2-16-4-22M40 48c0-14 1-22 3-30M60 48c0-8 1-13 3-18"/>
