@@ -173,8 +173,10 @@ try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem(
       <ellipse cx="60" cy="130" rx="260" ry="56" class="hill-near"/>
     </svg>
     <svg class="scene-art scene-xmas" viewBox="0 -100 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path d="M190 -100v120" stroke="#B98B2E" stroke-width="1.2"/>
-      <g class="sticker" style="color:#E7B63F"><use href="#st-xmas" x="177" y="18" width="26" height="26"/></g>
+      <g class="hang"><!-- 줄에 매단 별. 촘촘한 배치에서는 줄과 함께 아래로 내린다(css/tokens.css의 --star-move-xmas) -->
+        <path d="M190 -100v120" stroke="#B98B2E" stroke-width="1.2"/>
+        <g class="sticker" style="color:#E7B63F"><use href="#st-xmas" x="177" y="18" width="26" height="26"/></g>
+      </g>
       <g class="cross" data-act="cross">
         <path d="M300 -100v134.5" stroke="#B98B2E" stroke-width="1.2"/>
         <g class="sticker" transform="translate(300 36)">
@@ -417,6 +419,8 @@ try { if (window.__JDM_STANDALONE__ !== true && JSON.parse(localStorage.getItem(
 <div class="pip-holder" id="pip-holder" hidden>
   <p>메모지가 작은 창에 떠 있어요</p>
   <button type="button" class="btn" id="pip-back">여기로 다시 가져오기</button>
+  <!-- 작은 창은 이 창이 열려 있는 동안만 떠 있다(브라우저의 규칙). 창이 둘이라 번거롭게 느끼는 사람에게 이 창을 어떻게 두면 되는지 알린다 -->
+  <p class="pip-note">이 창은 최소화해 두어도 돼요.<br>닫으면 작은 창도 함께 닫혀요.</p>
 </div>
 <p class="boot-fail" id="boot-fail" hidden>메모지를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고쳐 주세요.</p>
 <script>

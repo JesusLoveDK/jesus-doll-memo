@@ -17,6 +17,7 @@
   --text-ui: 13.5px;       /* 작은 버튼 */
   --text-small: 12.5px;    /* 진행 표시, 안내 글 */
   --text-title: 19px;      /* 날짜 제목 */
+  --text-btn: 15px;        /* 추가 버튼 같은 큰 버튼 */
 
   /* ── 색: 풀밭 테마(기본). 다른 테마는 파일 끝에서 바뀌는 값만 다시 적는다 ── */
   --desk: #DCEADF;         /* 메모지 바깥 바탕 */
@@ -57,12 +58,22 @@
   --lamb-y: 50px;
   --ctrl-top: 10px;        /* 고정·설정 버튼의 자리. 천장과 상관없이 창 위쪽에서 잰다 */
   --ctrl-right: 12px;
+  /* 십자가와 성탄의 별을 index.html에 그려 둔 자리에서 옮기는 만큼(가로 세로, 그림의 좌표). 보통은 옮기지 않는다.
+     그림 띠가 낮아지는 촘촘한 배치에서 버튼에 가리거나 위로 잘리지 않게 옮긴다 */
+  --cross-move-meadow: 0px 0px;
+  --cross-move-snow: 0px 0px;
+  --cross-move-xmas: 0px 0px;
+  --star-move-xmas: 0px 0px;
 
   /* ── 종이 ── */
   --paper-gap: 10px;       /* 종이와 틀 사이 */
   --paper-overlap: 10px;   /* 종이가 그림 띠 위로 올라오는 높이 */
   --paper-radius: 18px;
   --panel-gap: 14px;       /* 종이 안쪽 여백 */
+  --panel-foot: 12px;      /* 종이 안쪽의 아래 여백 */
+  --tabs-pad: 12px;        /* 종이 가장자리와 탭 사이 */
+  --stack-gap: 10px;       /* 종이 안에 위아래로 놓인 것들 사이: 목록, 입력 칸, 지난 할 일 버튼, 달력의 요일 줄과 요약 */
+  --prog-gap: 8px;         /* 날짜 제목과 진행 표시 사이 */
 
   /* ── 누르는 것의 크기 ── */
   --tab-h: 36px;           /* 탭 */
@@ -71,6 +82,10 @@
   --nav-h: 28px;           /* 날짜 이동 버튼 */
   --mini-h: 28px;          /* 지난 할 일 알림의 '오늘로', '보류' */
   --row-h: 44px;           /* 할 일 한 줄의 가장 낮은 높이 */
+  --row-pad: 9px;          /* 할 일 한 줄에서 글의 위아래 여백. 글이 두 줄이 되면 줄이 이만큼 여유를 두고 늘어난다 */
+  --edit-gap: 5px;         /* 할 일을 고치는 칸의 위아래 여백. 칸의 높이는 줄 높이에서 이만큼씩 뺀 것이라, 고칠 때 줄이 늘어나지 않는다 */
+  --head-h: 30px;          /* 날짜 제목 줄 */
+  --carry-h: 30px;         /* '지난 할 일 살펴보기' 버튼 */
   --story-gap: 12px;       /* 인형 이야기 카드의 문단 사이 */
   --text-note: 11.5px;     /* 가장 작은 글자: 인형 이야기 카드 맨 아래의 출처 */
   --cell-min: 26px;        /* 달력 칸의 높이: 낮은 창에서는 여기까지 줄어든다. 이것도 들어가지 않으면 달력 탭 안을 굴린다 */
@@ -104,6 +119,23 @@
 /* 낮은 창: 천장을 줄여 목록이 들어갈 자리를 지킨다 */
 @media (max-height: 560px) {
   :root { --ceiling: 8px; }
+}
+/* ── 촘촘한 배치: 컴퓨터에서 고정해 띄운 작은 창, 그리고 낮게 줄인 창 ──
+   일하는 화면 한쪽에 작게 띄워 두는 창이다. 위쪽 그림과 여백, 글자, 누르는 것의 크기를 줄여 할 일이 많이 보이게 한다.
+   마우스로 쓰는 기기에만 해당한다(손가락으로 누르는 기기에서는 누르는 것이 작아지면 안 된다).
+   고정해 띄운 창은 높이와 상관없이, 그 밖의 창은 높이가 560px 이하일 때다.
+   인형을 줄일 때는 --scene-h도 함께 줄인다. 인형의 손이 종이의 위쪽 가장자리에 걸치려면
+   (--scene-h − --paper-overlap − --doll-y)가 인형 너비의 1.09배쯤이어야 한다(보통 배치에서는 78px에 85px) */
+@media (pointer: fine) and (display-mode: picture-in-picture), (pointer: fine) and (max-height: 560px) {
+  :root {
+    --text: 14px; --text-edit: 14px; --text-input: 14px; --text-ui: 12.5px; --text-small: 11.5px; --text-title: 16px; --text-btn: 13.5px;
+    --ceiling: 0px; --scene-h: 70px; --doll-w: 54px; --doll-x: 10px; --doll-y: 3px; --lamb-w: 36px; --lamb-x: 68px; --lamb-y: 34px;
+    --ctrl-top: 6px; --ctrl-right: 8px;
+    --cross-move-meadow: -134px 7px; --cross-move-snow: -120px 7.5px; --cross-move-xmas: -160px 22px; --star-move-xmas: 0px 28px;  /* 어린 양과 버튼 사이의 빈 자리로 */
+    --paper-gap: 6px; --paper-overlap: 8px; --paper-radius: 14px; --panel-gap: 10px; --panel-foot: 8px; --tabs-pad: 8px; --stack-gap: 6px; --prog-gap: 4px;
+    --tab-h: 28px; --btn-h: 32px; --chip-h: 26px; --nav-h: 24px; --head-h: 24px; --carry-h: 24px;
+    --row-h: 32px; --row-pad: 5px; --edit-gap: 3px; --ico-w: 26px; --ico-h: 28px;
+  }
 }
 /* 다크 모드인 기기: 색은 하나도 바꾸지 않고 같은 선언을 되풀이한다. 삼성 인터넷은 이런 규칙이 있는 페이지를
    '다크 모드를 스스로 챙기는 페이지'로 보고 제 어둡게 칠하기를 멈춘다고 알려져 있다(삼성 휴대폰에서만 확인할 수 있다) */

@@ -98,6 +98,7 @@
 | --- | --- | --- | --- |
 | 천장(인형 위의 여백) | `css/tokens.css` | `--ceiling` | 숫자를 바꿉니다. 고정·설정 버튼은 움직이지 않습니다 |
 | 고정했을 때 창의 크기 | `css/tokens.css` | `--float-w`, `--float-h` | 사이트판의 떠 있는 창과 설치한 Claude 앱의 윤곽만 보이는 창이 함께 씁니다 |
+| 작은 창에서의 크기와 여백 | `css/tokens.css` | '촘촘한 배치' 묶음 | 컴퓨터에서 고정해 띄운 창과 낮게 줄인 창에서 쓰는 값입니다. 아래 '고정했을 때의 창'의 '촘촘한 배치'를 먼저 읽습니다 |
 | 윤곽만 보이는 창의 옵션과 가장자리 선 | `js/config.js`, `css/tokens.css` | `PIN_WINDOW`, `--shape-edge` | 설치한 Claude 앱에서만 쓰입니다. 아래 '고정했을 때의 창'을 먼저 읽습니다 |
 | 인형·어린 양의 크기와 자리 | `css/tokens.css` | `--doll-`, `--lamb-` | 숫자를 바꿉니다 |
 | 메모지의 크기, 여백 | `css/tokens.css` | `--pad-`, `--paper-`, `--panel-gap` | 숫자를 바꿉니다 |
@@ -125,7 +126,7 @@
 | 의견 보내기, 진단 정보 끄기 | `js/config.js` | `FEATURES`의 `voc`, `diag` | `true`를 `false`로 |
 | 위쪽 그림의 십자가 끄기 | `js/config.js` | `FEATURES`의 `cross` | `true`를 `false`로 |
 | 십자가를 누르면 뜨는 말씀 | `js/text.js` | `TEXT.cross`의 `verses` | 한 줄이 한마디 하나입니다(지금은 풀어 쓴 한마디 여섯). 바꾸거나 더합니다. 떠 있는 시간은 `js/config.js`의 `TIMING.verse` |
-| 십자가의 색 | `css/tokens.css` | `--cross-wood`, `--cross-shade` | 색을 바꿉니다. 자리와 크기는 `index.html`의 `class="cross"` |
+| 십자가의 색 | `css/tokens.css` | `--cross-wood`, `--cross-shade` | 색을 바꿉니다. 자리와 크기는 `index.html`의 `class="cross"`. 촘촘한 배치에서 옮기는 만큼은 `css/tokens.css`의 `--cross-move-*` |
 | 앱 아이콘 | `icons/` | | [아이콘 만들기](https://jesuslovedk.github.io/jesus-doll-memo/tools/icon-maker.html)에서 PNG 10개를 받아 같은 이름으로 올립니다 |
 | 화면의 글귀 | `index.html`, `js/text.js` | 바꿀 글귀 | 따옴표 안이나 태그 사이의 글만 바꿉니다 |
 | 그려진 인형·양·배경 | `index.html` | `그림:` | SVG의 `fill` 색이나 도형을 고칩니다 |
@@ -258,6 +259,25 @@ Claude 아티팩트판은 같은 파일을 HTML 한 파일로 묶은 것입니�
 | 사이트판, 크롬·엣지 | 브라우저가 여는 작은 창(Document Picture-in-Picture). 위에 브라우저의 제목 표시줄(주소, 닫기)이 있고 그 아래를 메모지가 가득 채웁니다. 창을 키워도 둘레에 바탕이 남지 않습니다 | 웹 페이지는 창의 틀을 없애거나 창을 투명하게 할 수 없습니다. 제목 표시줄은 브라우저가 그립니다 |
 | 설치한 Claude 앱(Claude 아티팩트판) | 틀도 바탕도 없는 투명한 창. 둥근 모서리 바깥으로 뒤의 화면이 보이고 메모지의 윤곽만 떠 있습니다 | Claude 데스크톱 앱이 창 옵션(`frame: false`, `transparent`, `alwaysOnTop`)을 줍니다. `index.html`의 권한 목록에 `overlay`가 있어야 하고, 처음 고정할 때와 새 판이 올라온 뒤에 앱이 권한을 묻습니다 |
 | 그 밖(사파리, 파이어폭스, 휴대폰) | 고정이 없습니다 | |
+
+### 사이트판의 작은 창: 주소가 보이는 줄과 창 두 개
+
+- 작은 창 위쪽의 `jesuslovedk.github.io`가 적힌 줄은 페이지가 없앨 수 없습니다. 이 창이 어느 사이트의 것인지 늘 보이게 하라는 것이 이 기능의 규칙이고([Document Picture-in-Picture 명세](https://wicg.github.io/document-picture-in-picture/)의 Origin Visibility), 크롬과 엣지는 그것을 제목 표시줄에 적습니다. 돌아가기 버튼만 숨길 수 있습니다(`disallowReturnToOpener`).
+- 작은 창은 원래 창이 열려 있는 동안만 떠 있습니다. 그래서 창이 둘입니다. 원래 창은 최소화해 두면 되고, 닫으면 작은 창도 함께 닫힙니다. 원래 창의 안내(`index.html`의 `pip-holder`)에 그렇게 적어 두었습니다.
+- 주소 줄 없이 창 하나만 위에 두려면: 윈도우에서는 설치한 앱의 창을 Microsoft PowerToys의 'Always On Top'(기본 단축키 Win+Ctrl+T)으로 위에 고정할 수 있습니다. 설치한 앱의 제목 표시줄에는 주소가 아니라 앱 이름이 보입니다. 창을 낮게 줄이면 아래의 촘촘한 배치가 됩니다.
+- 틀까지 없애려면 아래 끝의 문단처럼 데스크톱 앱으로 포장해야 합니다.
+
+### 촘촘한 배치
+
+컴퓨터에서 고정해 띄운 작은 창, 그리고 높이 560px 이하로 줄인 창은 일하는 화면 한쪽에 작게 두는 창입니다. 이때는 위쪽 그림(128px → 70px), 탭, 날짜 줄, 할 일 한 줄(44px → 32px), 입력 칸, 글자와 여백을 줄여 할 일이 많이 보이게 합니다. 384×470 창에서 한 화면에 보이는 할 일이 세 줄에서 일곱 줄로 늘어납니다.
+
+- 값은 `css/tokens.css`의 '촘촘한 배치' 묶음 한 곳에 있습니다. 마우스로 쓰는 기기에만 해당하고(`pointer: fine`), 휴대폰과 태블릿은 낮은 화면에서도 손가락으로 누르는 크기 그대로입니다.
+- 고정해 띄운 창은 높이와 상관없이 촘촘합니다(`display-mode: picture-in-picture`). 설치한 Claude 앱의 윤곽만 보이는 창은 보통 배치 그대로입니다.
+- 그림 띠가 낮아지면 십자가와 성탄의 별이 버튼에 가리거나 위로 잘립니다. 그래서 촘촘한 배치에서는 어린 양과 버튼 사이의 빈 자리로 옮깁니다(`--cross-move-meadow`, `--cross-move-snow`, `--cross-move-xmas`, `--star-move-xmas`).
+- 인형의 크기(`--doll-w`)를 바꿀 때는 그림 띠의 높이(`--scene-h`)도 함께 바꿉니다. 인형의 손이 종이의 위쪽 가장자리에 걸치려면 `--scene-h − --paper-overlap − --doll-y`가 인형 너비의 1.09배쯤이어야 합니다.
+- 작은 창을 520px보다 훨씬 넓게 벌리면 배경 그림이 창의 폭에 맞춰 커지면서 위쪽이 잘려, 십자가나 별이 보이지 않을 수 있습니다.
+
+### 윤곽만 보이는 창
 
 윤곽만 보이는 창은 이렇게 돕니다(`js/pin.js`).
 
