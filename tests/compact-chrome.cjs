@@ -69,7 +69,7 @@ const measure = (win) => {
   {
     const { ctx, page } = await open({ viewport: { width: 384, height: 470 } });
     await fill(page, TODOS); const m = await page.evaluate(measure);
-    check('낮은 창(384×470): 그림 띠 70px, 탭 28px, 줄 32px, 입력 칸 32px, 인형 54px', m.scene === 70 && m.tab === 28 && near(m.row, 32) && m.input === 32 && m.doll === 54, JSON.stringify(m));
+    check('낮은 창(384×470): 그림 띠 86px, 탭 28px, 줄 32px, 입력 칸 32px, 인형 54px', m.scene === 86 && m.tab === 28 && near(m.row, 32) && m.input === 32 && m.doll === 54, JSON.stringify(m));
     check('낮은 창: 한 화면에 할 일이 일곱 줄 넘게 보인다(예전에는 세 줄)', m.shown >= 7, `${m.shown}줄`);
     check('낮은 창: 인형의 손이 종이 가장자리에 걸친다', m.handsOnEdge);
     check('낮은 창: 가로로 넘치지 않는다', !m.overflowX);
@@ -115,7 +115,7 @@ const measure = (win) => {
     await page.click('#pin-btn'); await page.waitForTimeout(800);
     const m = await page.evaluate(`(${measure})(window.documentPictureInPicture.window)`);
     check('고정하기 전의 창(높이 676px)은 보통 배치다', near(before.row, 44) && before.doll === 78, JSON.stringify(before));
-    check('떠 있는 작은 창은 같은 높이에서도 촘촘한 배치다', m.pip && m.inner[1] > 560 && m.scene === 70 && m.tab === 28 && near(m.row, 32) && m.doll === 54, JSON.stringify(m));
+    check('떠 있는 작은 창은 같은 높이에서도 촘촘한 배치다', m.pip && m.inner[1] > 560 && m.scene === 86 && m.tab === 28 && near(m.row, 32) && m.doll === 54, JSON.stringify(m));
     check('떠 있는 작은 창: 인형의 손이 종이에 걸치고, 십자가가 가리지 않는다', m.handsOnEdge && m.crossFree && m.crossIn, JSON.stringify(m));
     const used = await page.evaluate(async () => {
       const d = window.documentPictureInPicture.window.document, wait = (ms) => new Promise((r) => setTimeout(r, ms));

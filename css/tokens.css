@@ -125,12 +125,13 @@
    일하는 화면 한쪽에 작게 띄워 두는 창이다. 위쪽 그림과 여백, 글자, 누르는 것의 크기를 줄여 할 일이 많이 보이게 한다.
    마우스로 쓰는 기기에만 해당한다(손가락으로 누르는 기기에서는 누르는 것이 작아지면 안 된다).
    고정해 띄운 창은 높이와 상관없이, 그 밖의 창은 높이가 560px 이하일 때다.
+   그림 띠의 높이는 --scene-h에 --ceiling(인형 머리 위의 하늘)을 더한 86px이다. 하늘이 없으면 인형이 창 위쪽에 붙어 답답해 보인다.
    인형을 줄일 때는 --scene-h도 함께 줄인다. 인형의 손이 종이의 위쪽 가장자리에 걸치려면
    (--scene-h − --paper-overlap − --doll-y)가 인형 너비의 1.09배쯤이어야 한다(보통 배치에서는 78px에 85px) */
 @media (pointer: fine) and (display-mode: picture-in-picture), (pointer: fine) and (max-height: 560px) {
   :root {
     --text: 14px; --text-edit: 14px; --text-input: 14px; --text-ui: 12.5px; --text-small: 11.5px; --text-title: 16px; --text-btn: 13.5px;
-    --ceiling: 0px; --scene-h: 70px; --doll-w: 54px; --doll-x: 10px; --doll-y: 3px; --lamb-w: 36px; --lamb-x: 68px; --lamb-y: 34px;
+    --ceiling: 16px; --scene-h: 70px; --doll-w: 54px; --doll-x: 10px; --doll-y: 3px; --lamb-w: 36px; --lamb-x: 68px; --lamb-y: 34px;
     --ctrl-top: 6px; --ctrl-right: 8px;
     --cross-move-meadow: -134px 7px; --cross-move-snow: -120px 7.5px; --cross-move-xmas: -160px 22px; --star-move-xmas: 0px 28px;  /* 어린 양과 버튼 사이의 빈 자리로 */
     --paper-gap: 6px; --paper-overlap: 8px; --paper-radius: 14px; --panel-gap: 10px; --panel-foot: 8px; --tabs-pad: 8px; --stack-gap: 6px; --prog-gap: 4px;
