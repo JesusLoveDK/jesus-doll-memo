@@ -1,11 +1,11 @@
 // 위쪽 버튼 아래에 펼쳐지는 작은 창. 설정 창(테마, 저장 안내, 백업, 설치, 단축키, 의견 보내기, 판 번호), 고정 안내, 진단 정보 창의 세 가지가 있다.
 // 창의 내용은 열 때마다 새로 만든다. 그래서 그때의 상태(설치할 수 있는지, 어떤 기기인지)가 그대로 반영된다.
 
-import { APP, FEATURES, THEMES, POP, SYNC_MODE, INSTALL } from './config.js';
+import { APP, FEATURES, THEMES, POP, SYNC_MODE, INSTALL, MOVE } from './config.js';
 import { TEXT } from './text.js';
 import { EVT, on, emit } from './hub.js';
 import { app, el, h } from './dom.js';
-import { touchOnly, isIOS, isSafari, onHomeScreen, openedFromFile } from './device.js';
+import { touchOnly, isIOS, isSafari, onHomeScreen, openedFromFile, atOldHome } from './device.js';
 import { DAY_RE } from './dates.js';
 import { store, mergeIntoDay, takeNewerMemo } from './store.js';
 import { saveLocal } from './persist.js';
@@ -18,11 +18,11 @@ import { buildDiag } from './diag.js';
 /* ───────── 열고 닫기 ───────── */
 export function openPop(kind) {
   ui.pop = kind;
-  const settings = kind === POP.SETTINGS, diag = kind === POP.DIAG;
-  el.pop.replaceChildren(settings ? buildSettings() : diag ? buildDiag() : buildPinHelp());
-  el.pop.setAttribute('aria-label', settings ? TEXT.settings.title : diag ? TEXT.diag.title : TEXT.pin.helpLabel);
+  const settings = kind === POP.SETTINGS, diag = kind === POP.DIAG, move = kind === POP.MOVE;
+  el.pop.replaceChildren(settings ? buildSettings() : diag ? buildDiag() : move ? moveSection() : buildPinHelp());
+  el.pop.setAttribute('aria-label', settings ? TEXT.settings.title : diag ? TEXT.diag.title : move ? TEXT.move.title : TEXT.pin.helpLabel);
   el.pop.hidden = false;
-  el.setBtn.setAttribute('aria-expanded', String(settings || diag));
+  el.setBtn.setAttribute('aria-expanded', String(settings || diag || move));
   const first = el.pop.querySelector(settings ? '[aria-checked="true"]' : 'button');
   if (first) first.focus();
 }
@@ -52,8 +52,20 @@ function syncText() {  // 지금 어디에 저장되는지
 }
 on(EVT.SYNC, () => { const p = el.pop.querySelector('#sync-text'); if (p) p.textContent = syncText(); });
 
+// 이사 안내(옛 주소에서만). 백업을 저장하고 새 주소를 열게 한다. 시작할 때 혼자 한 번 뜨고(js/main.js), 설정 창 맨 위에도 늘 있다.
+// 여기의 '백업 저장'은 누른 뒤에도 창을 닫지 않는다. 바로 옆의 '새 주소 열기'를 이어서 누르게 하려는 것이다
+function moveSection() {
+  return h('section', { class: 'move' }, h('h3', { text: TEXT.move.title }), h('p', { text: TEXT.move.how }),
+    h('div', { class: 'pair' },
+      h('button', { type: 'button', class: 'btn2', 'data-act': 'move-save', text: TEXT.settings.backupSave }),
+      h('a', { class: 'btn2', href: MOVE.to, target: '_blank', rel: 'noopener', text: TEXT.move.open })),
+    h('p', { class: 'fine', text: TEXT.move.where(MOVE.to.replace(/^https?:\/\//, '').replace(/\/$/, '')) }),
+    h('p', { class: 'fine', text: TEXT.move.after }));
+}
+
 function buildSettings() {
   const f = document.createDocumentFragment();
+  if (atOldHome()) f.append(moveSection());
 
   // 테마
   const group = h('div', { class: 'themes', role: 'radiogroup', 'aria-label': TEXT.settings.theme });
@@ -143,14 +155,15 @@ function buildPinHelp() {
 }
 
 /* ───────── 백업(사이트판) ─────────
-   store 전체를 JSON 파일로 내보내고, 불러올 때는 덮어쓰지 않고 지금 내용과 합친다. */
-export async function exportBackup() {
+   store 전체를 JSON 파일로 내보내고, 불러올 때는 덮어쓰지 않고 지금 내용과 합친다.
+   keepPop: 저장한 뒤에도 작은 창을 열어 둔다(이사 안내에서 쓴다) */
+export async function exportBackup(keepPop) {
   const body = JSON.stringify({ app: APP.id, v: APP.backupVersion, saved: new Date().toISOString(), days: store.days, memo: store.memo }, null, 1);
   const name = TEXT.backup.fileName(APP.name, ui.today);
   if (touchOnly() && navigator.canShare) {  // 휴대폰: 공유 창으로 보내 '파일에 저장'을 고르게 한다. 홈 화면 앱에서는 내려받기가 잘 안 된다
     try {
       const file = new File([body], name, { type: 'application/json' });
-      if (navigator.canShare({ files: [file] })) { closePop(); await navigator.share({ files: [file], title: TEXT.backup.shareTitle(APP.name) }); showToast(TEXT.backup.shared); return; }
+      if (navigator.canShare({ files: [file] })) { if (!keepPop) closePop(); await navigator.share({ files: [file], title: TEXT.backup.shareTitle(APP.name) }); showToast(TEXT.backup.shared); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; /* 공유가 안 되면 아래의 내려받기로 */ }
   }
   // 파일로 연 페이지에서는 브라우저가 blob 링크의 파일 이름을 무시한다. 그때는 data 링크를 쓴다
@@ -159,7 +172,8 @@ export async function exportBackup() {
   const a = h('a', { href: url, download: name });
   app.ownerDocument.body.append(a); a.click(); a.remove();
   if (!fromFile) setTimeout(() => URL.revokeObjectURL(url), 4000);
-  closePop(); showToast(TEXT.backup.saved);
+  if (!keepPop) closePop();
+  showToast(TEXT.backup.saved);
 }
 function importBackup(file) {
   const reader = new FileReader();

@@ -107,6 +107,14 @@ export const TEXT = Object.freeze({
     local: '이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.',
   },
 
+  move: {  // 주소를 옮긴 뒤 옛 주소에서 띄우는 이사 안내(js/config.js의 MOVE)
+    title: '메모지가 이사했어요',
+    how: "여기 적어 둔 내용은 새 주소로 저절로 옮겨지지 않아요. 먼저 '백업 저장'을 누르고, 새 주소의 설정에서 '백업 불러오기'로 그 파일을 골라 주세요.",
+    open: '새 주소 열기',
+    where: (addr) => `새 주소: ${addr}`,
+    after: '옮긴 뒤에는 새 주소에서 써 주세요. 설치해 둔 앱도 새 주소에서 다시 설치해요.',
+  },
+
   backup: {
     shareTitle: (app) => `${app} 백업`,
     fileName: (app, day) => `${app.replace(/\s+/g, '-')}-백업-${day}.json`,

@@ -1,4 +1,6 @@
-// 어떤 기기와 브라우저에서 열렸는지 알아낸다.
+// 어떤 기기와 브라우저에서, 어느 주소로 열렸는지 알아낸다.
+
+import { MOVE } from './config.js';
 
 const mq = (q) => { try { return window.matchMedia(q).matches; } catch { return false; } };
 
@@ -13,6 +15,7 @@ export const isMac = () => /Mac/.test(navigator.platform);
 export const inAppWindow = () => mq('(display-mode: standalone)');                    // 주소창 없는 앱 창으로 열린 상태
 export const onHomeScreen = () => inAppWindow() || navigator.standalone === true;     // 홈 화면이나 Dock에 설치해 연 상태
 export const openedFromFile = () => location.protocol === 'file:';                    // 내려받은 파일을 더블클릭해 연 상태
+export const atOldHome = () => !!MOVE.to && location.hostname === MOVE.from;           // 이사하기 전의 옛 주소로 연 상태(js/config.js의 MOVE)
 export const reducedMotion = () => mq('(prefers-reduced-motion: reduce)');            // 기기에서 '움직임 줄이기'를 켠 상태
 
 // 진단 정보와 의견에 붙이는 운영체제와 브라우저 이름. 틀려도 기능에는 영향이 없다

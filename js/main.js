@@ -8,7 +8,7 @@
 import { FEATURES, ITEM_STATE, TAB, POP, KEYS, LIMITS, TIMING, KEYBOARD } from './config.js';
 import { $, desk, app, el, focusInput } from './dom.js';
 import { LS } from './storage.js';
-import { touchOnly, isIOS, softKeyboard, openedFromFile } from './device.js';
+import { touchOnly, isIOS, softKeyboard, openedFromFile, atOldHome } from './device.js';
 import { now, DAY_RE, keyOf, addDays, fmtDay, easter, churchDays, feastOf, krDays } from './dates.js';
 import { runtimeReady } from './claude.js';
 import { store, cleanDay, mergeDay, sig, overdueItems, addItem, removeItem, restoreItem, setState, placeItem, listOrder } from './store.js';
@@ -75,6 +75,7 @@ app.addEventListener('click', (e) => {
     case 'remind-auto': setAutoRemind(t.dataset.on === '1'); break;
     case 'remind-open': closePop(); openReminderNow(() => setTab(TAB.TODO)); break;
     case 'backup-save': exportBackup(); break;
+    case 'move-save': exportBackup(true); break;  // 이사 안내의 '백업 저장'. 창을 닫지 않는다
     case 'backup-load': pickBackupFile(); break;
     case 'pwa-install': {  // 크롬·엣지의 설치 창을 띄운다
       const ev = env.installEvt; env.installEvt = null; closePop();
@@ -181,6 +182,7 @@ initDesktop();
 initSync();
 fitAppWindowOnce();
 watchForUpdate();
+if (atOldHome()) openPop(POP.MOVE);  // 옛 주소로 열었다. 이사 안내부터 보인다. 닫으면 지난 할 일 알림이 다음 확인 때 뜬다
 maybeRemind();
 
 // 점검용: 파일로 열었거나 localhost일 때만 안쪽을 내보인다
