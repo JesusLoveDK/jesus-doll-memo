@@ -5,7 +5,7 @@
 export const APP = Object.freeze({
   name: '예수님 인형 메모지',  // 백업 파일 이름과 공유 제목에 쓴다. 화면의 이름은 index.html과 매니페스트에 있다
   id: 'jesus-doll-memo',       // 백업 파일 안에 적는 앱 표시
-  version: '2026-12-08.4',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
+  version: '2026-12-08.5',     // 판. 배포한 날짜와 그날의 차례. 고쳐서 배포할 때마다 바꾼다. 설정 창 맨 아래와 의견에 붙는 정보에 쓴다
   backupVersion: 2,            // 백업 파일 형식의 판. 2부터 할 일에 state가 들어간다
 });
 
@@ -157,7 +157,7 @@ export const KEYS = Object.freeze({
    그래서 옛 주소에서 열었을 때 이사 안내를 띄워, 백업을 저장하고 새 주소에서 불러오게 한다(js/settings.js의 moveSection).
      from  옛 주소의 호스트. 이 호스트에서 열렸을 때만 안내가 뜬다
      to    새 주소(https://로 시작해 /로 끝나게). 비워 두면 어디에서도 안내가 뜨지 않는다 */
-export const MOVE = Object.freeze({ from: 'jesuslovedk.github.io', to: '' });
+export const MOVE = Object.freeze({ from: 'jesuslovedk.github.io', to: 'https://jesuslovesyoukr.github.io/jd-memo/' });
 
 /* ───────── 의견 보내기(VoC) ─────────
    의견은 구글 폼으로 보내고, 폼에 연결한 구글 시트에 쌓인다. 앱에는 서버가 없다.

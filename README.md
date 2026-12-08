@@ -2,7 +2,9 @@
 
 할 일, 달력, 메모지를 한 창에 담은 작은 웹앱(PWA)입니다. 예수님 인형 키링 캐릭터와 함께 씁니다.
 
-주소: https://jesuslovedk.github.io/jesus-doll-memo/
+주소: https://jesuslovesyoukr.github.io/jd-memo/
+
+2026년 12월에 `https://jesuslovedk.github.io/jesus-doll-memo/`에서 지금 주소로 옮겼습니다. 옛 주소에서 열면 이사 안내가 뜹니다(아래 '주소를 옮길 때').
 
 ## 쓰는 법
 
@@ -129,7 +131,7 @@
 | 위쪽 그림의 십자가 끄기 | `js/config.js` | `FEATURES`의 `cross` | `true`를 `false`로 |
 | 십자가를 누르면 뜨는 말씀 | `js/text.js` | `TEXT.cross`의 `verses` | 한 줄이 한마디 하나입니다(지금은 풀어 쓴 한마디 여섯). 바꾸거나 더합니다. 떠 있는 시간은 `js/config.js`의 `TIMING.verse` |
 | 십자가의 색 | `css/tokens.css` | `--cross-wood`, `--cross-shade` | 색을 바꿉니다. 자리와 크기는 `index.html`의 `class="cross"`. 촘촘한 배치에서 옮기는 만큼은 `css/tokens.css`의 `--cross-move-*` |
-| 앱 아이콘 | `icons/` | | [아이콘 만들기](https://jesuslovedk.github.io/jesus-doll-memo/tools/icon-maker.html)에서 PNG 10개를 받아 같은 이름으로 올립니다 |
+| 앱 아이콘 | `icons/` | | [아이콘 만들기](https://jesuslovesyoukr.github.io/jd-memo/tools/icon-maker.html)에서 PNG 10개를 받아 같은 이름으로 올립니다 |
 | 화면의 글귀 | `index.html`, `js/text.js` | 바꿀 글귀 | 따옴표 안이나 태그 사이의 글만 바꿉니다 |
 | 그려진 인형·양·배경 | `index.html` | `그림:` | SVG의 `fill` 색이나 도형을 고칩니다 |
 
@@ -183,6 +185,8 @@
 - 브라우저마다, 기기마다 따로 옮겨야 합니다. 설치한 앱도 새 주소에서 다시 설치합니다.
 - 옛 주소는 쓰던 사람이 모두 옮긴 뒤에 정리합니다.
 
+2026년 12월 8일에 한 이사: 옛 주소 `https://jesuslovedk.github.io/jesus-doll-memo/`(저장소 `JesusLoveDK/jesus-doll-memo`)에서 새 주소 `https://jesuslovesyoukr.github.io/jd-memo/`(저장소 `JesusLovesYouKR/jd-memo`)로 옮겼습니다. 작은 창의 주소 줄에 개인 계정 이름 대신 `jesuslovesyoukr`가 보이게 하려는 것이었습니다. 옛 저장소는 이사 안내를 띄우는 판(2026-12-08.5)에서 멈춰 두고, 그 뒤의 변경은 새 저장소에만 올립니다.
+
 `tests/move-chrome.cjs`가 옛 주소에서 받은 백업이 새 주소에서 그대로 보이는지까지 봅니다.
 
 ### 파일을 더하거나 뺄 때
@@ -191,7 +195,7 @@
 
 ### 고치기 전에 내 컴퓨터에서 보기
 
-저장소를 내려받은 폴더에서 `node tests/serve.cjs`를 실행하고 `http://localhost:8123/jesus-doll-memo/`를 엽니다. 배포 주소와 같은 경로로 내어 주므로 서비스 워커와 설치도 실제처럼 돕니다. 파일을 더블클릭해서는 열리지 않습니다(스크립트가 여러 파일로 나뉘어 있어서 서버가 필요합니다).
+저장소를 내려받은 폴더에서 `node tests/serve.cjs`를 실행하고 `http://localhost:8123/jesus-doll-memo/`를 엽니다. 배포 주소처럼 한 폴더 아래의 경로로 내어 주므로(폴더 이름은 옛 주소의 것이고, 지금 배포 주소에서는 `/jd-memo/`입니다) 서비스 워커와 설치도 실제처럼 돕니다. 파일을 더블클릭해서는 열리지 않습니다(스크립트가 여러 파일로 나뉘어 있어서 서버가 필요합니다).
 
 기기별 점검과 새 판 받기 점검은 [tests/README.md](tests/README.md)에 있습니다.
 
@@ -243,7 +247,7 @@
 삼성 인터넷은 따로 봐야 합니다. 삼성 인터넷은 휴대폰이 다크 모드이면 기본 설정에서 모든 페이지를 제 방식으로 어둡게 덧칠하고, 페이지의 선언은 보지 않는 것으로 알려져 있습니다(삼성 커뮤니티의 운영팀 답변과 개발자들의 글). 점검에서 흉내 낼 수도 없습니다. 2026-12-04에 판 2026-12-04.1을 배포한 뒤에도 사용자의 삼성 인터넷에서는 어둡게 보였습니다(그 화면이 새 판이었는지는 확인하지 못했습니다). 이 덧칠은 색으로 칠한 것뿐 아니라 그려 둔 그림(SVG)의 색도 바꿉니다. 밝은 색은 어둡게, 짙은 색은 밝게 바뀌어 인형과 어린 양이 뿌옇게 보입니다.
 
 - 쓰는 사람이 할 수 있는 것: 삼성 인터넷의 더보기 → 설정 → 실험실에서 '웹사이트 다크 테마 사용'을 켭니다. 그러면 페이지가 정한 색을 따릅니다. 새 판에서는 항목의 이름과 자리가 다를 수 있습니다.
-- 어떤 방법으로 칠한 색이 덧칠을 피하는지는 [다크 모드 실험 쪽](https://jesuslovedk.github.io/jesus-doll-memo/tools/dark-probe.html)(`tools/dark-probe.html`)을 삼성 휴대폰에서 다크 모드로 열어 봅니다. 같은 색과 인형을 canvas, CSS, SVG, 그림 파일 같은 방법으로 칠해 두었고, 밝을 때는 모든 줄이 같은 색입니다.
+- 어떤 방법으로 칠한 색이 덧칠을 피하는지는 [다크 모드 실험 쪽](https://jesuslovesyoukr.github.io/jd-memo/tools/dark-probe.html)(`tools/dark-probe.html`)을 삼성 휴대폰에서 다크 모드로 열어 봅니다. 같은 색과 인형을 canvas, CSS, SVG, 그림 파일 같은 방법으로 칠해 두었고, 밝을 때는 모든 줄이 같은 색입니다.
 
 다크 모드에 맞춘 어두운 테마는 없습니다. 만들려면 테마마다 색을 새로 정해야 합니다.
 
@@ -276,7 +280,7 @@ Claude 아티팩트판은 같은 파일을 HTML 한 파일로 묶은 것입니�
 
 ### 사이트판의 작은 창: 주소가 보이는 줄과 창 두 개
 
-- 작은 창 위쪽의 `jesuslovedk.github.io`가 적힌 줄은 페이지가 없앨 수 없습니다. 이 창이 어느 사이트의 것인지 늘 보이게 하라는 것이 이 기능의 규칙이고([Document Picture-in-Picture 명세](https://wicg.github.io/document-picture-in-picture/)의 Origin Visibility), 크롬과 엣지는 그것을 제목 표시줄에 적습니다. 돌아가기 버튼만 숨길 수 있습니다(`disallowReturnToOpener`).
+- 작은 창 위쪽의 사이트 주소(`jesuslovesyoukr.github.io`)가 적힌 줄은 페이지가 없앨 수 없습니다. 이 창이 어느 사이트의 것인지 늘 보이게 하라는 것이 이 기능의 규칙이고([Document Picture-in-Picture 명세](https://wicg.github.io/document-picture-in-picture/)의 Origin Visibility), 크롬과 엣지는 그것을 제목 표시줄에 적습니다. 돌아가기 버튼만 숨길 수 있습니다(`disallowReturnToOpener`).
 - 그 줄의 글자를 다른 말로 바꿀 수도 없습니다. 거기 적히는 것은 창의 제목이 아니라 사이트의 주소입니다(`js/pin.js`가 작은 창의 제목도 정해 두지만 그 줄에는 나오지 않습니다). 다른 글자가 보이게 하려면 주소 자체(도메인이나 GitHub 계정 이름)를 바꿔야 하는데, 주소가 바뀌면 브라우저에 저장된 할 일과 메모는 따라오지 않고 설치한 앱도 다시 설치해야 합니다.
 - 작은 창은 원래 창이 열려 있는 동안만 떠 있습니다. 그래서 창이 둘입니다. 원래 창은 최소화해 두면 되고, 닫으면 작은 창도 함께 닫힙니다. 원래 창의 안내(`index.html`의 `pip-holder`)에 그렇게 적어 두었습니다.
 - 주소 줄 없이 창 하나만 위에 두려면: 윈도우에서는 설치한 앱의 창을 Microsoft PowerToys의 'Always On Top'(기본 단축키 Win+Ctrl+T)으로 위에 고정할 수 있습니다. 설치한 앱의 제목 표시줄에는 주소가 아니라 앱 이름이 보입니다. 창을 낮게 줄이면 아래의 촘촘한 배치가 됩니다.

@@ -359,6 +359,7 @@ html[data-shape] .scene > :not(.scene-art), html[data-shape] :is(.pop, .remind, 
 .btn2 { height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); font-family: var(--font-display); font-size: 13.5px; color: var(--ink); }
 .btn2:hover { border-color: var(--ink-soft); }
 .pop a.btn2 { display: grid; place-items: center; text-decoration: none; } /* 버튼 모양의 링크(이사 안내의 '새 주소 열기') */
+.move-addr { display: block; white-space: nowrap; color: var(--ink); } /* 이사 안내의 새 주소. 제 줄에 두고 중간에 끊지 않는다 */
 .pop .fine { margin-top: 6px; font-size: 12px; }
 .pop .wide { display: block; width: 100%; margin-top: 6px; } /* 한 줄을 다 쓰는 버튼. 위의 .pair 버튼 둘과 사이가 같다 */
 .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

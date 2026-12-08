@@ -35,10 +35,11 @@ const problems = [];
 const check = (name, ok, detail = '') => { if (!ok) problems.push(name + ' ' + detail); console.log(`${ok ? '통과' : '어긋남'}  ${name}${detail ? '  ' + detail : ''}`); };
 const boot = async (page) => { await page.waitForFunction(() => !document.getElementById('desk').hasAttribute('data-boot')); await page.waitForTimeout(300); };
 
-// host로 가는 요청을 server의 파일로 돌려 준다
+// host로 가는 요청을 server의 파일로 돌려 준다(server.url은 http://localhost:포트/jesus-doll-memo/)
 const mount = (ctx, host, server) => ctx.route((u) => u.hostname === host, async (route) => {
   const u = new URL(route.request().url());
-  try { await route.fulfill({ response: await route.fetch({ url: new URL(server.url).origin + u.pathname + u.search }) }); } catch { await route.abort(); }
+  const local = server.url + u.pathname.replace(/^\/[^/]+\//, '') + u.search;  // 주소의 첫 폴더 이름(옛 주소와 새 주소가 다르다)을 점검용 서버의 것으로 바꾼다
+  try { await route.fulfill({ response: await route.fetch({ url: local }) }); } catch { await route.abort(); }
 });
 const open = async (browser, opts, mounts) => {
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 760 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block', acceptDownloads: true, ...opts });
@@ -56,6 +57,8 @@ const pop = (page) => page.evaluate(() => {
   return {
     open: !p.hidden, label: p.getAttribute('aria-label'), sections: p.querySelectorAll('section').length, moveFirst: !!move && p.querySelector('section') === move,
     title: move ? move.querySelector('h3').textContent : '', text: move ? move.textContent : '',
+    addr: move ? move.querySelector('.move-addr').textContent : '', addrLines: move ? Math.round(move.querySelector('.move-addr').getBoundingClientRect().height / parseFloat(getComputedStyle(move.querySelector('.move-addr')).lineHeight)) : 0,
+    addrFits: move ? move.querySelector('.move-addr').scrollWidth <= move.querySelector('.move-addr').clientWidth + 1 : false,
     href: a ? a.href : '', target: a ? a.target : '', rel: a ? a.rel : '', focus: document.activeElement === save,
     remind: !document.getElementById('remind').hidden, toast: document.getElementById('toast').hidden ? '' : document.getElementById('toast-text').textContent,
     box: !p.hidden ? box(p) : null, save: save ? box(save) : null, link: a ? box(a) : null, view: { w: window.innerWidth, h: window.innerHeight },
@@ -90,7 +93,7 @@ const add = async (page, text) => { await page.fill('#todo-input', text); await 
     const first = await pop(page);
     check('옛 주소에서 열면 이사 안내가 먼저 뜬다', first.open && first.label === '메모지가 이사했어요' && first.title === '메모지가 이사했어요' && first.sections === 1, JSON.stringify({ open: first.open, label: first.label, sections: first.sections }));
     check("'새 주소 열기'가 새 주소를 새 창으로 연다", first.href === TO && first.target === '_blank' && /noopener/.test(first.rel), JSON.stringify({ href: first.href, target: first.target, rel: first.rel }));
-    check('안내에 새 주소가 https:// 없이 적혀 있다', first.text.includes('새 주소: ' + TO.replace(/^https:\/\//, '').replace(/\/$/, '')) && !first.text.includes('https://'), first.text.slice(-90));
+    check('안내에 새 주소가 https:// 없이 한 줄로 적혀 있다', first.addr === TO.replace(/^https:\/\//, '').replace(/\/$/, '') && !first.text.includes('https://') && first.addrLines === 1, JSON.stringify({ addr: first.addr, lines: first.addrLines }));
     check("포커스가 '백업 저장'에 있다", first.focus);
 
     // 어제와 오늘에 하나씩 적는다
@@ -179,6 +182,7 @@ const add = async (page, text) => { await page.fill('#todo-input', text); await 
     const m = await pop(page);
     const inside = m.open && m.box.left >= 0 && m.box.right <= m.view.w && m.box.top >= 0 && m.box.bottom <= m.view.h;
     const level = m.save && m.link && m.save.top === m.link.top && m.save.height === m.link.height && m.link.left > m.save.right;
+    check(`${name}: 새 주소가 한 줄에 다 들어간다`, m.addrLines === 1 && m.addrFits, JSON.stringify({ lines: m.addrLines, fits: m.addrFits }));
     check(`${name}: 안내 창이 화면 안에 있고 두 버튼이 나란하다`, inside && level, JSON.stringify({ box: m.box, save: m.save, link: m.link, view: m.view }));
     const file = name.replace(/[^\w가-힣]+/g, '-');
     await page.screenshot({ path: path.join(OUT, `move-${file}.png`), animations: 'disabled', caret: 'hide' });

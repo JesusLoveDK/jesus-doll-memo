@@ -49,7 +49,7 @@ node tools/manual/make.cjs /tmp/jdm-manual    # 결과 폴더를 정할 때
 - 앱의 웹 글꼴(Jua, Gowun Dodum)을 불러왔는지. 인터넷이 막힌 곳에서도 같게 나오도록 npm의 fontsource 파일을 쓴다
 - 번호 표시를 올릴 자리를 화면에서 모두 찾았는지, 앱에 오류가 없었는지
 - 안내서에 비어 있는 그림이 없는지, 카드 밖으로 나간 글이 없는지, 카드가 1080×1350인지
-- QR 코드가 `https://jesuslovedk.github.io/jesus-doll-memo/`로 읽히는지
+- QR 코드가 `https://jesuslovesyoukr.github.io/jd-memo/`로 읽히는지
 - PDF에 통째로 빈 쪽이 없는지. 글이 쪽 끝에 딱 맞게 차면 다음 쪽이 비어서 나온다. 이럴 때는 `build.py`에서 그 장의 글을 한두 줄 줄인다
 
 같은 저장소에서 두 번 돌리면 PNG가 똑같이 나온다(찍는 날 고정, 움직임 줄이기, 보기 글의 순서 고정). 앱을 고친 뒤 돌려서 달라진 그림이 있으면 앱의 변화 때문이다.

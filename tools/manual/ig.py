@@ -62,7 +62,7 @@ S.append(f'''<section class="slide cover">{top(1)}
 # 2. 시작하기
 S.append(f'''<section class="slide">{top(2)}{head(1, '주소 하나로 시작해요', '가입도 로그인도 없어요. 한 번 열면 인터넷 없이도 열려요.')}
   <div class="start">
-    <div class="qr-card"><div class="qr">{QR}</div><div><p class="qr-cap">카메라로 비추면 바로 열려요</p><p class="url">jesuslovedk.github.io/<br>jesus-doll-memo</p></div></div>
+    <div class="qr-card"><div class="qr">{QR}</div><div><p class="qr-cap">카메라로 비추면 바로 열려요</p><p class="url">jesuslovesyoukr.github.io/<br>jd-memo</p></div></div>
     <div class="cards plat">
       <div class="card"><b class="n">📱</b><div><h3>아이폰</h3><p>사파리 → 공유 버튼 → <em>홈 화면에 추가</em></p></div></div>
       <div class="card"><b class="n">🤖</b><div><h3>안드로이드</h3><p>크롬 → 메모지 설정 → <em>홈 화면에 추가</em></p></div></div>

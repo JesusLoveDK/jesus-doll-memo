@@ -59,7 +59,7 @@ function moveSection() {
     h('div', { class: 'pair' },
       h('button', { type: 'button', class: 'btn2', 'data-act': 'move-save', text: TEXT.settings.backupSave }),
       h('a', { class: 'btn2', href: MOVE.to, target: '_blank', rel: 'noopener', text: TEXT.move.open })),
-    h('p', { class: 'fine', text: TEXT.move.where(MOVE.to.replace(/^https?:\/\//, '').replace(/\/$/, '')) }),
+    h('p', { class: 'fine' }, TEXT.move.where, h('span', { class: 'move-addr', text: MOVE.to.replace(/^https?:\/\//, '').replace(/\/$/, '') })),  // 주소는 제 줄에, 중간에 끊기지 않게
     h('p', { class: 'fine', text: TEXT.move.after }));
 }
 
