@@ -97,6 +97,7 @@
 | 바꿀 것 | 파일 | 찾을 말 | 어떻게 |
 | --- | --- | --- | --- |
 | 천장(인형 위의 여백) | `css/tokens.css` | `--ceiling` | 숫자를 바꿉니다. 고정·설정 버튼은 움직이지 않습니다 |
+| 글꼴 | `css/tokens.css`, `index.html` | `--font-body`, `--font-display`, 글꼴 링크 | 지금은 제목과 버튼까지 한 가지 글꼴(고운돋움)입니다. 바꾸려면 `--font-body`의 글꼴 이름과 `index.html`의 글꼴 링크(`fonts.googleapis.com`)를 함께 고칩니다. 제목과 버튼만 다른 글꼴로 하려면 `--font-display`에 이름을 적고 링크에 그 글꼴을 더합니다 |
 | 고정했을 때 창의 크기 | `css/tokens.css` | `--float-w`, `--float-h` | 사이트판의 떠 있는 창과 설치한 Claude 앱의 윤곽만 보이는 창이 함께 씁니다 |
 | 작은 창에서의 크기와 여백 | `css/tokens.css` | '촘촘한 배치' 묶음 | 컴퓨터에서 고정해 띄운 창과 낮게 줄인 창에서 쓰는 값입니다. 아래 '고정했을 때의 창'의 '촘촘한 배치'를 먼저 읽습니다 |
 | 윤곽만 보이는 창의 옵션과 가장자리 선 | `js/config.js`, `css/tokens.css` | `PIN_WINDOW`, `--shape-edge` | 설치한 Claude 앱에서만 쓰입니다. 아래 '고정했을 때의 창'을 먼저 읽습니다 |

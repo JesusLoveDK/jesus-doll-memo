@@ -2,7 +2,7 @@
 //   인형을 한 번 누르면 뛰고 잠시 뒤 '언제나 함께, 임마누엘'이 뜨는지, 다시 누르면 다른 한마디가 뜨는지
 //   연달아 세 번 누르면 인형 이야기 카드가 열리는지, 설정 창의 '이야기 보기'로도 열리는지, 닫는 방법(닫기, Esc)과 포커스
 //   어린 양과 십자가의 한마디, 부활절과 성탄절의 한마디, 모두 마쳤을 때와 빈 화면의 글귀
-//   화면 글귀에 '수고'가 없는지, 메모지에 안내 글이 없는지, 인형이 눈을 깜빡이지 않는지
+//   화면 글귀에 '수고'가 없는지, 메모지에 안내 글이 없는지, 인형이 눈을 깜빡이지 않는지, 글꼴이 한 가지인지
 //   카드가 좁고 낮은 화면에 들어오는지, '키링 보러 가기'가 주소를 적었을 때만 보이는지, FEATURES.story를 껐을 때
 //   이름이 드러나지 않는지(크레딧은 '1호 팬'까지만)
 //
@@ -135,6 +135,11 @@ const crossPoint = (page) => page.evaluate(() => { const b = [...document.queryS
     const quiet = await page.evaluate(() => ({ memo: document.getElementById('memo-text').placeholder, loops: document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.effect.target && a.effect.target.closest('.doll-wrap')).length }));
     check('메모지에는 안내 글이 없다(빈 종이)', quiet.memo === '', JSON.stringify(quiet.memo));
     check('인형은 눈을 깜빡이지 않는다(저절로 되풀이되는 움직임이 없다)', quiet.loops === 0, String(quiet.loops));
+    // 글꼴은 한 가지다: 제목, 탭, 버튼이 본문과 같은 글꼴을 쓰고, 글꼴 링크도 그 한 가지만 부른다
+    const fonts = await page.evaluate(() => ['body', '#todo-title', '#tab-todo', '.add .btn', '#todo-input', '#set-btn', '#todo-today', '#cal-title'].map((q) => getComputedStyle(document.querySelector(q)).fontFamily));
+    check('제목·탭·버튼·입력 칸의 글꼴이 본문과 같다', new Set(fonts).size === 1 && /Gowun Dodum/.test(fonts[0]), [...new Set(fonts)].join(' / '));
+    const fontLink = (fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/fonts\.googleapis\.com\/css2\?([^"]+)"/) || [])[1] || '';
+    check('글꼴 링크는 그 한 가지 글꼴만 부른다', (fontLink.match(/family=/g) || []).length === 1 && fontLink.includes('family=Gowun+Dodum'), fontLink);
     await page.evaluate(() => { const f = window.__jdm.fn; f.gotoDay(f.addDays(f.keyOf(new Date()), 1)); }); await page.waitForTimeout(100);
     check('다른 날의 빈 화면', (await page.textContent('#empty-title')) === '이 날의 할 일을 적어 보세요', await page.textContent('#empty-title'));
     await page.evaluate(() => { const f = window.__jdm.fn; f.gotoDay(f.keyOf(new Date())); });

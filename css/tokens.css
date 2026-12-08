@@ -9,8 +9,9 @@
   color-scheme: only light;
 
   /* ── 글꼴 ── */
-  --font-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;      /* 제목과 버튼 */
   --font-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; /* 본문 */
+  --font-display: var(--font-body);  /* 제목과 버튼. 본문과 같은 글꼴로 맞췄다(전에는 둥근 글꼴 Jua). 따로 쓰려면 여기에 글꼴 이름을 적고,
+                                        index.html의 글꼴 링크(fonts.googleapis.com)에 그 글꼴을 더한다 */
   --text: 15.5px;          /* 할 일, 탭 이름 */
   --text-edit: 15.5px;     /* 메모와 고치는 칸. 손가락 기기에서는 아래에서 16px로 바뀐다 */
   --text-input: 15px;      /* 할 일 입력 칸. 손가락 기기에서는 16px */
